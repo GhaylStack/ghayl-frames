@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="410" viewBox="0 0 1440 410" role="img" aria-labelledby="title desc">
+  <title id="title">غيل فريمز</title>
+  <desc id="desc">حوّل نصّك إلى فيديو بالعربية أو الإنجليزية</desc>
+  <defs>
+    <clipPath id="card"><rect width="1440" height="410" rx="26"/></clipPath>
+    <clipPath id="screen"><rect width="404" height="252" rx="23"/></clipPath>
+    <linearGradient id="teal" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#67ffde"/><stop offset=".51" stop-color="#029ebe"/><stop offset="1" stop-color="#b9fff3"/></linearGradient>
+    <radialGradient id="water" cx="22%" cy="45%" r="62%"><stop stop-color="#0b5264"/><stop offset=".5" stop-color="#092036"/><stop offset="1" stop-color="#080f20"/></radialGradient>
+    <linearGradient id="twilight" x2="0" y2="1"><stop stop-color="#10344b"/><stop offset=".61" stop-color="#128797"/><stop offset="1" stop-color="#4cceb4"/></linearGradient>
+    <pattern id="grid" width="44" height="44" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" fill="#68ebed" opacity=".23"/></pattern>
+  </defs>
+  <g clip-path="url(#card)" font-family="Arial, Helvetica, sans-serif">
+    <rect width="1440" height="410" fill="url(#water)"/>
+    <g transform="translate(1440) scale(-1 1)">
+      <rect x="810" width="630" height="410" fill="url(#grid)"/>
+      <g stroke="#59f7d6" opacity=".15" fill="none">
+        <path d="M430 530 C650 285 814 485 1102 200 S1400 160 1590 10"/>
+    <path d="M430 534 C650 288 814 489 1102 205 S1400 167 1590 22"/>
+    <path d="M430 538 C650 291 814 493 1102 210 S1400 174 1590 34"/>
+    <path d="M430 542 C650 294 814 497 1102 215 S1400 181 1590 46"/>
+    <path d="M430 546 C650 297 814 501 1102 220 S1400 188 1590 58"/>
+    <path d="M430 550 C650 300 814 505 1102 225 S1400 195 1590 70"/>
+    <path d="M430 554 C650 303 814 509 1102 230 S1400 202 1590 82"/>
+    <path d="M430 558 C650 306 814 513 1102 235 S1400 209 1590 94"/>
+    <path d="M430 562 C650 309 814 517 1102 240 S1400 216 1590 106"/>
+    <path d="M430 566 C650 312 814 521 1102 245 S1400 223 1590 118"/>
+    <path d="M430 570 C650 315 814 525 1102 250 S1400 230 1590 130"/>
+    <path d="M430 574 C650 318 814 529 1102 255 S1400 237 1590 142"/>
+    <path d="M430 578 C650 321 814 533 1102 260 S1400 244 1590 154"/>
+    <path d="M430 582 C650 324 814 537 1102 265 S1400 251 1590 166"/>
+    <path d="M430 586 C650 327 814 541 1102 270 S1400 258 1590 178"/>
+    <path d="M430 590 C650 330 814 545 1102 275 S1400 265 1590 190"/>
+    <path d="M430 594 C650 333 814 549 1102 280 S1400 272 1590 202"/>
+    <path d="M430 598 C650 336 814 553 1102 285 S1400 279 1590 214"/>
+      </g>
+    </g>
+    <g transform="translate(116 84)">
+      <rect x="-25" y="-18" width="404" height="252" rx="23" fill="#099bbb" fill-opacity=".16" stroke="url(#teal)" stroke-width="2" transform="rotate(-9 165 124)" opacity=".51"/>
+      <rect x="-10" y="-4" width="404" height="252" rx="23" fill="#064459" stroke="url(#teal)" stroke-width="2" transform="rotate(-3 165 124)" opacity=".91"/>
+      <g transform="translate(15 12) rotate(3 200 120)">
+        <g clip-path="url(#screen)">
+          <rect width="404" height="252" fill="url(#twilight)"/>
+          <g fill="#a8fff5">
+            <circle cx="19" cy="12" r="1" opacity="0.4"/>
+        <circle cx="74" cy="43" r="2" opacity="0.6000000000000001"/>
+        <circle cx="129" cy="74" r="3" opacity="0.8"/>
+        <circle cx="184" cy="23" r="1" opacity="0.4"/>
+        <circle cx="239" cy="54" r="2" opacity="0.6000000000000001"/>
+        <circle cx="294" cy="85" r="3" opacity="0.8"/>
+        <circle cx="349" cy="34" r="1" opacity="0.4"/>
+        <circle cx="29" cy="65" r="2" opacity="0.6000000000000001"/>
+        <circle cx="84" cy="14" r="3" opacity="0.8"/>
+        <circle cx="139" cy="45" r="1" opacity="0.4"/>
+        <circle cx="194" cy="76" r="2" opacity="0.6000000000000001"/>
+        <circle cx="249" cy="25" r="3" opacity="0.8"/>
+        <circle cx="304" cy="56" r="1" opacity="0.4"/>
+        <circle cx="359" cy="87" r="2" opacity="0.6000000000000001"/>
+        <circle cx="39" cy="36" r="3" opacity="0.8"/>
+        <circle cx="94" cy="67" r="1" opacity="0.4"/>
+        <circle cx="149" cy="16" r="2" opacity="0.6000000000000001"/>
+        <circle cx="204" cy="47" r="3" opacity="0.8"/>
+        <circle cx="259" cy="78" r="1" opacity="0.4"/>
+        <circle cx="314" cy="27" r="2" opacity="0.6000000000000001"/>
+        <circle cx="369" cy="58" r="3" opacity="0.8"/>
+        <circle cx="49" cy="89" r="1" opacity="0.4"/>
+          </g>
+          <circle cx="299" cy="89" r="38" fill="#97ffe2"/>
+          <path d="M0 120L52 82L99 124L146 93L212 135L251 106L272 111L313 84L326 98L377 65L411 91V200H0Z" fill="#0a566e"/>
+          <path d="M0 101L44 113L82 90L111 119L152 128L202 166L242 144L264 140L318 108L337 116L368 105L415 86V200H0Z" fill="#0a304b"/>
+          <path d="M0 149Q80 139 190 158T404 155V176H0Z" fill="#16999d"/>
+          <path d="M0 155Q70 148 143 164Q246 183 404 163V176H0Z" fill="#0f737d"/>
+          <circle cx="202" cy="96" r="45" fill="#071220" fill-opacity=".84" stroke="#a9ffea" stroke-width="2"/>
+          <path d="M191 76Q189 75 189 79V113Q189 117 193 115L223 98Q226 96 223 94Z" fill="#59f7d6"/>
+          <rect y="176" width="404" height="76" fill="#09172b"/>
+          <g fill="none" stroke="#77a0b4"><path d="M25 189v6"/><path d="M35 189v3"/><path d="M45 189v3"/><path d="M55 189v3"/><path d="M65 189v3"/><path d="M75 189v6"/><path d="M85 189v3"/><path d="M95 189v3"/><path d="M105 189v3"/><path d="M115 189v3"/><path d="M125 189v6"/><path d="M135 189v3"/><path d="M145 189v3"/><path d="M155 189v3"/><path d="M165 189v3"/><path d="M175 189v6"/><path d="M185 189v3"/><path d="M195 189v3"/><path d="M205 189v3"/><path d="M215 189v3"/><path d="M225 189v6"/><path d="M235 189v3"/><path d="M245 189v3"/><path d="M255 189v3"/><path d="M265 189v3"/><path d="M275 189v6"/><path d="M285 189v3"/><path d="M295 189v3"/><path d="M305 189v3"/><path d="M315 189v3"/><path d="M325 189v6"/><path d="M335 189v3"/><path d="M345 189v3"/><path d="M355 189v3"/><path d="M365 189v3"/><path d="M375 189v6"/></g>
+          <g fill="#0e495e">
+            <rect x="25" y="203" width="91" height="24" rx="5"/>
+            <rect x="121" y="203" width="140" height="24" rx="5" fill="#239c9c"/>
+            <rect x="266" y="203" width="114" height="24" rx="5"/>
+          </g>
+          <path d="M188 182H206L197 193Z" fill="#e9fffd"/>
+          <path d="M197 191V235" stroke="#e9fffd" stroke-width="2"/>
+        </g>
+        <rect width="404" height="252" rx="23" fill="none" stroke="url(#teal)" stroke-width="3"/>
+      </g>
+    </g>
+    <g transform="translate(1322 62)"><svg aria-hidden="true" viewBox="0 0 40 40" width="44" height="44" fill="none"><path d="M25 5H9a5 5 0 0 0-5 5v15" stroke="#27b8c8" stroke-width="3.5" stroke-linecap="round"/><rect x="10" y="11" width="26" height="24" rx="6" fill="#59f7d6"/><path d="M20 17v12l10-6z" fill="#080f20"/></svg></g>
+    <text x="1302" y="93" fill="#8af0db" font-size="24" font-weight="700" letter-spacing="3" text-anchor="end">GHAYLSTACK</text>
+    <g direction="rtl" xml:lang="ar" text-anchor="start">
+      <text x="1360" y="224" fill="#f6fafc" font-size="106" font-weight="700">غيل فريمز</text>
+      <text x="1360" y="304" fill="#c4daeb" font-size="38">حوّل نصّك إلى فيديو بالعربية أو الإنجليزية</text>
+    </g>
+  </g>
+</svg>

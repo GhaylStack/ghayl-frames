@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "name": "A morning in Oman",
+  "lang": "en",
+  "format": "vertical",
+  "theme": "paper",
+  "scenes": [
+    {
+      "title": "Before the heat",
+      "body": "At first light, we follow the water into the date gardens.",
+      "seconds": 4,
+      "style": "title"
+    },
+    {
+      "title": "The sound leads us",
+      "body": "We hear the falaj before we see it, just beyond a low stone wall.",
+      "seconds": 5,
+      "style": "quote"
+    },
+    {
+      "title": "Under the palms",
+      "body": "A small channel turns. A garden wakes.",
+      "seconds": 4,
+      "style": "title"
+    }
+  ]
+}

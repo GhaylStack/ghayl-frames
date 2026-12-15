@@ -1,0 +1,61 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { spawnSync } from "node:child_process";
+import "../core.js";
+
+const C = globalThis.GhaylCore;
+for (const lang of ["en","ar"]) for (const name of ["launch","tutorial","story"]) {
+  test(lang + " " + name + " project matches its editable example", () => {
+    const p = C.sample(lang,name);
+    assert.deepEqual(p, JSON.parse(readFileSync(new URL("../examples/" + name + "-" + lang + ".json",import.meta.url))));
+    const length = C.duration(p);
+    let position = 0;
+    for (const [index,s] of p.scenes.entries()) {
+      assert.equal(C.locate(p,position).index,index);
+      assert.equal(C.locate(p,position + s.seconds - .01).scene,s);
+      position += s.seconds;
+    }
+    assert.equal(position,length);
+    assert.equal(C.locate(p,-1).local,0);
+    assert.equal(C.locate(p,Infinity).local,p.scenes.at(-1).seconds);
+    assert.deepEqual(C.validate(p),p);
+  });
+}
+test("reject invalid formats, HTML images, bad durations and very long input", () => {
+  const p = C.sample();
+  for (const change of [{format:"toString"},{theme:"__proto__"},{version:0},{scenes:[]},
+    {scenes:Array(41).fill(p.scenes[0])}]) assert.throws(() => C.validate({...p,...change}));
+  for (const change of [{image:"https://example.org/x"},{image:"data:image/svg+xml;base64,PHN2Zz4="},
+    {seconds:0},{seconds:2.1},{seconds:"3"},{seconds:31},{title:" "},{body:"a".repeat(381)}])
+    assert.throws(() => C.validate({...p,scenes:[{...p.scenes[0],...change}]}));
+  assert.throws(() => C.fromText(""));
+  assert.throws(() => C.fromText("a\n\n".repeat(41)));
+});
+test("RTL paragraphs, CRLF, multiline title and SRT boundaries", () => {
+  const p = C.fromText("# عُمان\r\nنزوى\r\n \r\nمسقط\r\n<video>","ar");
+  assert.equal(p.scenes[0].title,"عُمان");
+  assert.equal(p.scenes[0].body,"نزوى");
+  assert.match(C.srt(p),/00:00:03,000 --> 00:00:06,000\nمسقط\n&lt;video&gt;/);
+  assert.deepEqual(C.size({...p,format:"square"}),[1080,1080]);
+});
+test("CLI preserves existing work and escapes player text", t => {
+  const dir = mkdtempSync(join(tmpdir(),"frames-spec-"));
+  t.after(() => rmSync(dir,{recursive:true,force:true}));
+  const call = (...args) => spawnSync(process.execPath,["cli.mjs",...args],{encoding:"utf8"});
+  const input = join(dir,"brief.txt"), project = join(dir,"video.json");
+  const player = join(dir,"player"), captions = join(dir,"sub.srt");
+  writeFileSync(input,"فيلم\n</script><script>alert(42)</script>\n\nالنهاية");
+  assert.equal(call("import",input,project).status,0);
+  const first = readFileSync(project,"utf8");
+  assert.notEqual(call("init",project).status,0);
+  assert.equal(readFileSync(project,"utf8"),first);
+  assert.equal(JSON.parse(call("check",project).stdout).scenes,2);
+  assert.equal(call("build",project,player).status,0);
+  assert.notEqual(call("build",project,player).status,0);
+  assert.doesNotMatch(readFileSync(join(player,"index.html"),"utf8"),/<script>alert\(42\)/);
+  assert.equal(call("srt",project,captions).status,0);
+  assert.match(readFileSync(captions,"utf8"),/النهاية/);
+});

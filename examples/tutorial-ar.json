@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "name": "غيل ستاك • درس قصير",
+  "lang": "ar",
+  "format": "wide",
+  "theme": "dusk",
+  "scenes": [
+    {
+      "title": "كيف تراجع تغييرات Git؟",
+      "body": "ثلاثة أوامر تساعدك قبل حفظ التغييرات.",
+      "seconds": 3,
+      "style": "title"
+    },
+    {
+      "title": "ما الملفات التي تغيّرت؟",
+      "body": "git status --short",
+      "seconds": 5,
+      "style": "code"
+    },
+    {
+      "title": "اقرأ الفروقات",
+      "body": "git diff\ngit diff --staged",
+      "seconds": 5,
+      "style": "code"
+    },
+    {
+      "title": "قارن النتيجتين",
+      "body": "راجع أولًا ما لم تجهزه للحفظ.\nثم افحص التغييرات الجاهزة للحفظ.",
+      "seconds": 5,
+      "style": "steps"
+    }
+  ]
+}

@@ -1,0 +1,1126 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080f20">
+  <meta name="description" content="Create a video from your script with a local Arabic and English scene editor. جرّب محرّر غيل فريمز لتحويل نصّك إلى فيديو بالعربية أو الإنجليزية.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2210%22%20fill%3D%22%23080f20%22%2F%3E%3Cpath%20d%3D%22M25%206H10a5%205%200%200%200-5%205v14%22%20stroke%3D%22%2327b8c8%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%2F%3E%3Crect%20x%3D%2210%22%20y%3D%2211%22%20width%3D%2225%22%20height%3D%2223%22%20rx%3D%226%22%20fill%3D%22%2359f7d6%22%2F%3E%3Cpath%20d%3D%22M19%2016v13l11-6.5z%22%20fill%3D%22%23080f20%22%2F%3E%3C%2Fsvg%3E">
+  <title>Ghayl Frames · غيل فريمز</title>
+  <script>
+    (() => {
+      const lang = new URLSearchParams(location.search).get('lang');
+      const ar = lang === 'ar' || (lang !== 'en' && /^ar(-|$)/i.test(navigator.language));
+      document.documentElement.lang = ar ? 'ar' : 'en';
+      document.documentElement.dir = ar ? 'rtl' : 'ltr';
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --night: #080f20;
+      --ink: #f5f9ff;
+      --sub: #b5c9db;
+      --mint: #59f7d6;
+      --dim: #29867e;
+      --line: #22364d;
+      --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+      font: 100%/1.6 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      background: var(--night);
+      color: var(--ink);
+    }
+    :root[lang=en] [lang=ar], :root[lang=ar] [lang=en] { display: none }
+    * { box-sizing: border-box }
+    body, h1, h2, p, figure, pre { margin: 0 }
+    body {
+      background: radial-gradient(ellipse 57% 500px at 78% 270px, #103a46aa, transparent 95%);
+      min-height: 100vh;
+    }
+    [dir=rtl] body {
+      background: radial-gradient(ellipse 57% 500px at 22% 270px, #103a46aa, transparent 95%);
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      line-height: 1.85;
+    }
+    a { color: inherit; text-decoration: none }
+    a:hover, summary:hover, button:hover { color: var(--mint) }
+    button, input { font: inherit; cursor: pointer }
+    button { background: transparent; color: inherit; border: 0; padding: 0 }
+    svg, canvas { display: block; flex-shrink: 0 }
+    :focus-visible { outline: 3px solid #ffca7d; outline-offset: 4px }
+    ::selection { color: var(--night); background: var(--mint) }
+    .wrap { max-width: 1296px; margin: auto; padding: 0 clamp(18px, 5vw, 64px) }
+    header, nav, footer, .brand, .row, .action, .formats, .code-head {
+      display: flex;
+      align-items: center;
+    }
+    header, footer, .code-head { justify-content: space-between; gap: 12px }
+    header { min-height: 84px; border-bottom: 1px solid var(--line) }
+    .brand { gap: 11px; font-weight: 750; font-size: 1.18rem; line-height: 1.2 }
+    .brand svg { margin-inline-start: -3px }
+    nav { gap: clamp(12px, 2.6vw, 32px); font-size: .94rem; font-weight: 550; color: var(--sub) }
+    nav a, footer a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px }
+    #language { color: var(--mint); padding-inline-start: 1.4rem; position: relative }
+    #language::before {
+      content: "";
+      position: absolute;
+      inset-inline-start: 0;
+      height: 20px;
+      border-inline-start: 1px solid #315064;
+    }
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+      gap: clamp(28px, 5vw, 76px);
+      padding-block: clamp(50px, 7.6vw, 105px) clamp(42px, 6.5vw, 88px);
+    }
+    .lead { padding-top: 1.35rem }
+    .kicker {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--mint);
+      font-size: .76rem;
+      font-weight: 670;
+      text-transform: uppercase;
+    }
+    :root[lang=en] .kicker { letter-spacing: .16em }
+    :root[lang=ar] .kicker { font-size: 1.06rem }
+    .kicker::before {
+      content: "";
+      width: 25px;
+      height: 10px;
+      background: repeating-linear-gradient(110deg, var(--mint) 0 2px, transparent 2px 6px);
+    }
+    h1 { font-size: clamp(3rem, 5.4vw, 4.6rem); line-height: 1.05; margin-block: 20px 24px; font-weight: 730 }
+    :root[lang=en] h1 { letter-spacing: -.06em }
+    :root[lang=ar] h1 { font-size: clamp(3.25rem, 5.8vw, 5rem); line-height: 1.26; margin-block: 14px }
+    h1 b { color: var(--mint); font-weight: inherit }
+    p { color: var(--sub) }
+    .lead p { max-width: 40ch; font-size: 1.1rem }
+    :root[lang=ar] .lead p { font-size: 1.2rem }
+    .row { gap: 12px 22px; flex-wrap: wrap; margin-top: 30px }
+    .action { gap: 10px; min-height: 50px; font-size: .96rem; font-weight: 650 }
+    .primary { padding: 10px 20px; background: var(--mint); color: var(--night); border-radius: 10px }
+    .primary:hover { background: #a0ffeb; color: var(--night) }
+    [dir=rtl] .arrow { transform: scaleX(-1) }
+    .player { min-width: 0; align-self: start }
+    .presets {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .presets button {
+      font-size: .92rem;
+      line-height: 1.25;
+      font-weight: 580;
+      min-height: 42px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      color: var(--sub);
+      padding: 8px 16px;
+    }
+    .presets button[aria-pressed=true] {
+      color: var(--mint);
+      background: #144445a8;
+      border-color: var(--dim);
+    }
+    .presets button:hover { border-color: var(--dim); color: var(--mint) }
+    .monitor {
+      padding: 8px 8px 4px;
+      border-radius: 20px;
+      background: linear-gradient(165deg, #183449, #101b30 52%);
+      border: 1px solid #32556b;
+      box-shadow: 0 30px 65px -22px #010610b3;
+    }
+    canvas { width: 100%; height: auto; aspect-ratio: 16/9; border-radius: 13px }
+    .controls {
+      direction: ltr;
+      display: grid;
+      grid-template-columns: 44px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 6px 10px 2px 0;
+    }
+    #play { display: grid; place-items: center; height: 44px; color: var(--mint) }
+    #play:hover { background: #183449; border-radius: 9px }
+    #play[aria-pressed=false] .pause, #play[aria-pressed=true] .start { display: none }
+    #pos { width: 100%; min-width: 0; margin: 0; accent-color: var(--mint); height: 40px }
+    #clock { font: .8rem var(--mono); color: var(--sub); white-space: nowrap }
+    summary { font-size: .88rem; color: var(--sub); cursor: pointer; padding: 11px 6px; width: fit-content }
+    #script { display: grid; padding: 0; list-style: none; margin: 0 }
+    #script button { display: flex; align-items: baseline; gap: 16px; padding: 12px 6px; width: 100%; text-align: start; border-top: 1px solid var(--line) }
+    #script small { color: var(--mint); direction: ltr; font: .82rem var(--mono) }
+    #script span { display: block; font-size: .92rem; color: var(--sub); white-space: pre-line; overflow-wrap: anywhere }
+    #script b { display: block; color: var(--ink); margin-bottom: 4px }
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding-block: 52px;
+      border-block: 1px solid var(--line);
+    }
+    .features article { padding-inline: clamp(20px, 3vw, 40px); border-inline-start: 1px solid var(--line) }
+    .features article:first-child { padding-inline-start: 0; border: 0 }
+    .features article:last-child { padding-inline-end: 0 }
+    .features svg { color: var(--mint); margin-bottom: 18px }
+    h2 { font-size: 1.34rem; line-height: 1.4; margin-bottom: 10px }
+    :root[lang=en] h2 { letter-spacing: -.025em }
+    .formats { gap: 17px; color: var(--mint); font: .85rem var(--mono); margin-top: 20px }
+    .formats span { display: inline-flex; align-items: center; gap: 6px }
+    .formats i { width: 20px; height: 12px; border: 1.5px solid currentColor; border-radius: 2px }
+    .formats span:nth-child(2) i { width: 12px; height: 20px }
+    .formats span:last-child i { width: 16px; height: 16px }
+    .developer {
+      display: grid;
+      align-items: center;
+      grid-template-columns: minmax(0, 39fr) minmax(0, 61fr);
+      gap: clamp(30px, 6vw, 86px);
+      padding-block: clamp(48px, 6vw, 84px);
+    }
+    .developer a { color: var(--mint); display: inline-block; margin-top: 18px; text-decoration: underline; text-underline-offset: 4px }
+    .code { background: #0d1a2b; border: 1px solid #234254; border-radius: 14px; min-width: 0 }
+    .code-head { border-bottom: 1px solid var(--line); padding: 5px 20px; font-size: .91rem; color: var(--sub) }
+    .code-head button { color: var(--mint); min-height: 40px }
+    pre {
+      padding: 22px 20px;
+      overflow-x: auto;
+      font: .9rem/2 var(--mono);
+      direction: ltr;
+      text-align: left;
+      color: #e4f0f9;
+    }
+    footer { flex-wrap: wrap; padding-block: 24px 36px; border-top: 1px solid var(--line); color: var(--sub); font-size: .9rem }
+    @media (max-width: 975px) {
+      .wrap { max-width: 768px }
+      .hero, .developer { grid-template-columns: minmax(0, 1fr); gap: 30px }
+      .lead { padding: 0 }
+      .lead p { max-width: 52ch }
+      .features { grid-template-columns: 1fr; gap: 36px; padding-block: 42px }
+      .features article { padding-inline: 0; border: 0 }
+      .features svg { margin-bottom: 12px }
+    }
+    @media (max-width: 570px) {
+      .brand { font-size: 1.03rem; gap: 6px }
+      .brand svg { width: 30px; height: 30px }
+      header { min-height: 68px }
+      nav .repo { display: none }
+      #language { padding-inline-start: 12px }
+      nav { gap: 12px; font-size: .87rem }
+      .hero { padding-block: 36px 24px }
+      h1 { font-size: clamp(2.6rem, 10vw, 3.4rem) }
+      .lead p { font-size: 1rem }
+      .row { gap: 4px 18px; margin-top: 22px }
+      .primary { padding-inline: 15px }
+      .action { font-size: .9rem }
+      .presets { gap: 3px }
+      .presets button { padding: 8px 10px; font-size: .87rem }
+      .monitor { padding: 5px 5px 0; border-radius: 15px }
+      .controls { padding: 2px 6px 2px 0; gap: 6px }
+      #clock { font-size: .72rem }
+    }
+    @media (max-width: 360px) {
+      .presets { flex-wrap: wrap }
+      nav .guide, #language::before { display: none }
+      #language { padding: 0 }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="brand" href="#main"><svg aria-hidden="true" viewBox="0 0 40 40" width="36" height="36" fill="none"><path d="M25 5H9a5 5 0 0 0-5 5v15" stroke="#27b8c8" stroke-width="3.5" stroke-linecap="round"/><rect x="10" y="11" width="26" height="24" rx="6" fill="#59f7d6"/><path d="M20 17v12l10-6z" fill="#080f20"/></svg>
+        <span lang="en">Ghayl Frames</span><span lang="ar">غيل فريمز</span>
+      </a>
+      <nav>
+        <a class="guide" href="https://github.com/GhaylStack/GhaylStack.github.io/blob/main/frames/docs/en.md">
+          <span lang="en">Guide</span><span lang="ar">الدليل</span>
+        </a>
+        <a class="repo" href="https://github.com/GhaylStack/GhaylStack.github.io/tree/main/frames">GitHub</a>
+        <a id="language" href="?lang=ar">العربية</a>
+      </nav>
+    </header>
+    <main id="main">
+      <section class="hero">
+        <div class="lead">
+          <div class="kicker"><span lang="en">Local video editor</span><span lang="ar">محرّر فيديو على جهازك</span></div>
+          <h1>
+            <span lang="en">Turn a script<br>into <b>a video.</b></span>
+            <span lang="ar">حوّل نصّك<br>إلى <b>فيديو.</b></span>
+          </h1>
+          <p lang="en">Start with a launch, a lesson or a story. Write in Arabic or English, set the pace of each scene and add your own pictures and audio.</p>
+          <p lang="ar">ابدأ بإعلان منتج أو درس أو قصة. اكتب بالعربية أو الإنجليزية، واضبط مدّة كل مشهد وأضف صورك وتعليقك الصوتي.</p>
+          <div class="row">
+            <a class="action primary" id="edit" href="Ghayl-Frames.html?lang=en">
+              <span lang="en">Edit this template</span><span lang="ar">عدّل هذا القالب</span>
+              <svg aria-hidden="true" class="arrow" width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+            </a>
+            <a class="action" href="https://github.com/GhaylStack/GhaylStack.github.io/releases/download/frames-v1.0.0/Ghayl-Frames-1.0.0.zip">
+              <svg aria-hidden="true" width="18" height="18" fill="none" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+              <span lang="en">Download ZIP</span><span lang="ar">نزّل ملف ZIP</span>
+            </a>
+          </div>
+        </div>
+        <figure class="player">
+          <div class="presets" role="group" aria-label="Template">
+            <button data-template="launch" aria-pressed="true"><span lang="en">Launch</span><span lang="ar">إطلاق منتج</span></button>
+            <button data-template="tutorial" aria-pressed="false"><span lang="en">Tutorial</span><span lang="ar">شرح</span></button>
+            <button data-template="story" aria-pressed="false"><span lang="en">Story</span><span lang="ar">قصة</span></button>
+          </div>
+          <div class="monitor">
+            <canvas role="img" id="preview" width="1280" height="720" aria-describedby="script"></canvas>
+            <div class="controls">
+              <button id="play" aria-pressed="false" aria-label="Play">
+                <svg aria-hidden="true" class="start" width="25" height="25" viewBox="0 0 24 24"><path d="M6 5q0-2 2-1l13 7q2 1 0 2L8 20q-2 1-2-1Z" fill="currentColor"/></svg>
+                <svg aria-hidden="true" class="pause" width="25" height="25" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+              </button>
+              <input id="pos" type="range" min="0" max="1" step="0.05" value="0" aria-label="Playback position">
+              <span id="clock" dir="ltr">00:00 / 00:00</span>
+            </div>
+          </div>
+          <figcaption>
+            <details>
+              <summary><span lang="en">Read the script and jump to a scene</span><span lang="ar">اقرأ النص وانتقل إلى أيّ مشهد</span></summary>
+              <ol id="script"></ol>
+            </details>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="features">
+        <article>
+          <svg aria-hidden="true" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 32 32">
+            <rect x="2" y="8" width="12" height="16" rx="2"/><rect x="18" y="8" width="12" height="16" rx="2"/><path d="M6 13h4m-4 5h2m14-5h4m-4 5h2"/>
+          </svg>
+          <h2 lang="en">Shape each scene</h2><h2 lang="ar">رتّب مشاهدك</h2>
+          <p lang="en">Paste your script with a blank line between scenes. Reorder the scenes, adjust their length and check the result as you go.</p>
+          <p lang="ar">الصق النص واترك سطرًا فارغًا بين كل مشهدين. غيّر ترتيب المشاهد ومدّتها وعاين النتيجة أثناء العمل.</p>
+        </article>
+        <article>
+          <svg aria-hidden="true" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 32 32">
+            <path d="M25 11V6H2v17h14m-10-5 8-8m-6 0h6v6"/><rect x="19" y="14" width="11" height="15" rx="2"/>
+          </svg>
+          <h2 lang="en">Change the format</h2><h2 lang="ar">اختر مقاس الفيديو</h2>
+          <p lang="en">Try a wide layout for YouTube, a vertical cut for Shorts or a square clip for a social post.</p>
+          <p lang="ar">اختر العرض الأفقي ليوتيوب، أو العمودي للمقاطع القصيرة، أو المربّع لمنشورات التواصل.</p>
+          <div class="formats" dir="ltr"><span><i></i>16:9</span><span><i></i>9:16</span><span><i></i>1:1</span></div>
+        </article>
+        <article>
+          <svg aria-hidden="true" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 32 32">
+            <path d="M15 7H4v21h24V17M14 18 28 4m-9 0h9v9"/>
+          </svg>
+          <h2 lang="en">Keep an editable copy</h2><h2 lang="ar">احتفظ بنسخة قابلة للتعديل</h2>
+          <p lang="en">Save a JSON project, a PNG still or SRT subtitles. Compatible browsers can record video. Keep the audio file separately for later edits.</p>
+          <p lang="ar">احفظ المشروع بصيغة JSON أو لقطة PNG أو ترجمة SRT. يمكنك تسجيل الفيديو في المتصفحات الداعمة. احتفظ بملف الصوت منفصلًا لتعديلات لاحقة.</p>
+        </article>
+      </section>
+      <section class="developer">
+        <div>
+          <h2 lang="en">Render an MP4 locally</h2><h2 lang="ar">صدّر فيديو MP4 على جهازك</h2>
+          <p lang="en">Run these commands in the extracted project folder with Node.js 22.19+, Chrome and FFmpeg installed. Run npm install once first.</p>
+          <p lang="ar">نفّذ الأمرين داخل مجلّد المشروع بعد فكّ الضغط وتثبيت <bdi dir="ltr">Node.js 22.19+</bdi> وChrome وFFmpeg. نفّذ <bdi dir="ltr">npm install</bdi> مرة واحدة قبل البدء.</p>
+          <a class="guide" href="https://github.com/GhaylStack/GhaylStack.github.io/blob/main/frames/docs/en.md">
+            <span lang="en">Read the setup guide</span><span lang="ar">اقرأ دليل التشغيل</span>
+          </a>
+        </div>
+        <div class="code">
+          <div class="code-head">
+            <span lang="en">Terminal</span><span lang="ar">سطر الأوامر</span>
+            <button id="copy" aria-live="polite"><span lang="en">Copy commands</span><span lang="ar">انسخ الأمرين</span></button>
+          </div>
+          <pre tabindex="0"><code id="commands">node cli.mjs init demo.json --lang en --template launch
+node cli.mjs render demo.json demo.mp4</code></pre>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <a href="https://github.com/GhaylStack">GhaylStack</a>
+      <a href="https://github.com/GhaylStack/GhaylStack.github.io/tree/main/frames">
+        <span lang="en">Source on GitHub</span><span lang="ar">الشيفرة على GitHub</span>
+      </a>
+    </footer>
+  </div>
+  <script>
+// The project format is shared by the browser, CLI, and the playback page.
+(() => {
+  "use strict";
+  const MiB = 1024 * 1024;
+  const sizes = { wide: [1280, 720], vertical: [720, 1280], square: [1080, 1080] };
+
+  function requireThat(ok, en, ar) {
+    if (!ok) throw new Error(en + " · " + ar);
+  }
+  function choice(value, values, key, label) {
+    requireThat(values.includes(value), "Unknown " + key, label + " غير معروف");
+    return value;
+  }
+  function line(value, max, required, key, ar) {
+    requireThat(typeof value === "string" && value.length <= max &&
+      (!required || value.trim()) && !/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value),
+      "Check " + key + " (max " + max + ")", "راجع " + ar + " (الحد " + max + ")");
+    return value.replace(/\r\n?/g, "\n");
+  }
+  function imageData(source) {
+    requireThat(typeof source === "string" && source.length <= 2796230,
+      "Image exceeds 2 MiB", "الصورة تتجاوز ٢ ميبيبايت");
+    const prefix = /^data:image\/(?:png|jpeg|webp);base64,/.exec(source);
+    const data = prefix && source.slice(prefix[0].length);
+    requireThat(data && data.length % 4 === 0 && /^[A-Za-z0-9+/]+={0,2}$/.test(data) &&
+      data.length / 4 * 3 - (data.endsWith("==") ? 2 : data.endsWith("=") ? 1 : 0) <= 2 * MiB &&
+      ((source.startsWith("data:image/png;") && data.startsWith("iVBORw0KGgo")) ||
+       (source.startsWith("data:image/jpeg;") && data.startsWith("/9j/")) ||
+       (source.startsWith("data:image/webp;") && data.startsWith("UklGR"))),
+      "Use an embedded PNG, JPEG or WebP image", "استخدم صورة مضمّنة من نوع PNG أو JPEG أو WebP");
+    return source;
+  }
+  function validate(input) {
+    requireThat(input?.version === 1, "Expected a version 1 project", "يلزم مشروع بالإصدار ١");
+    requireThat(Array.isArray(input.scenes) && input.scenes.length >= 1 && input.scenes.length <= 40,
+      "Use 1–40 scenes", "عدد المشاهد من ١ إلى ٤٠");
+    const p = {
+      version: 1,
+      name: line(input.name, 80, true, "project name", "اسم المشروع"),
+      lang: choice(input.lang, ["ar", "en"], "language", "خيار اللغة"),
+      format: choice(input.format, Object.keys(sizes), "format", "المقاس"),
+      theme: choice(input.theme, ["lagoon", "dusk", "paper"], "theme", "المظهر"),
+      scenes: []
+    };
+    let bytes = 0;
+    for (const s of input.scenes) {
+      const n = p.scenes.length + 1;
+      requireThat(Number.isInteger(s?.seconds) && s.seconds >= 1 && s.seconds <= 30,
+        "Scene " + n + " needs 1–30 whole seconds", "مدة المشهد " + n + " من ١ إلى ٣٠ ثانية كاملة");
+      const scene = {
+        title: line(s.title, 100, true, "title " + n, "عنوان المشهد " + n),
+        body: line(s.body, 380, false, "body " + n, "نص المشهد " + n),
+        seconds: s.seconds,
+        style: choice(s.style, ["title", "steps", "quote", "code"], "layout", "التخطيط")
+      };
+      if (s.image != null && s.image !== "") {
+        scene.image = imageData(s.image);
+        bytes += scene.image.length;
+        requireThat(bytes < 16 * MiB, "Project exceeds 16 MiB", "المشروع يتجاوز ١٦ ميبيبايت");
+      }
+      p.scenes.push(scene);
+    }
+    if (bytes > 15 * MiB) {
+      const json = JSON.stringify(p, null, 2);
+      const count = typeof TextEncoder === "function" ? new TextEncoder().encode(json).length :
+        encodeURIComponent(json).replace(/%[\dA-F]{2}/g, "_").length;
+      requireThat(count + 1 <= 16 * MiB, "Project exceeds 16 MiB", "المشروع يتجاوز ١٦ ميبيبايت");
+    }
+    return p;
+  }
+
+  function duration(p) {
+    return p.scenes.reduce((sum, s) => sum + s.seconds, 0);
+  }
+  function locate(p, seconds) {
+    const total = duration(p);
+    const t = Math.min(total, Math.max(0, Number(seconds) || 0));
+    let start = 0;
+    for (let index = 0; index < p.scenes.length; index++) {
+      const scene = p.scenes[index];
+      if (t < start + scene.seconds || index === p.scenes.length - 1)
+        return { start, index, scene, local: t - start, total };
+      start += scene.seconds;
+    }
+    throw new Error("Empty timeline");
+  }
+
+  const templates = {
+    launch: {
+      format: "wide", theme: "lagoon",
+      en: ["Ghayl Frames",
+        ["title", 4, "Your first cut", "A short film starts with a few lines."],
+        ["steps", 5, "Build a scene", "Write a headline\nAdd a photograph\nSet the timing"],
+        ["quote", 4, "One story. Three screens.", "Switch between wide, square and vertical before you export."]],
+      ar: ["غيل فريمز",
+        ["title", 4, "من نصّك إلى الشاشة", "ابدأ بأسطر قليلة، وشاهدها تتحوّل إلى مشاهد."],
+        ["steps", 5, "رتّب مشهدك", "اكتب عنوانًا\nأضف صورة من جهازك\nاضبط توقيت العرض"],
+        ["quote", 4, "قصّة واحدة بثلاثة مقاسات", "اختر العرض الأفقي أو المربّع أو العمودي قبل التصدير."]]
+    },
+    tutorial: {
+      format: "wide", theme: "dusk",
+      en: ["Ghayl Stack • Quick lesson",
+        ["title", 3, "Find a change in Git", "Three commands to review a project before a commit."],
+        ["code", 5, "Which files changed?", "git status --short"],
+        ["code", 5, "Read the changes", "git diff\ngit diff --staged"],
+        ["steps", 5, "Compare the results", "First, read the changes in your working tree.\nThen review the changes ready to commit."]],
+      ar: ["غيل ستاك • درس قصير",
+        ["title", 3, "كيف تراجع تغييرات Git؟", "ثلاثة أوامر تساعدك قبل حفظ التغييرات."],
+        ["code", 5, "ما الملفات التي تغيّرت؟", "git status --short"],
+        ["code", 5, "اقرأ الفروقات", "git diff\ngit diff --staged"],
+        ["steps", 5, "قارن النتيجتين", "راجع أولًا ما لم تجهزه للحفظ.\nثم افحص التغييرات الجاهزة للحفظ."]]
+    },
+    story: {
+      format: "vertical", theme: "paper",
+      en: ["A morning in Oman",
+        ["title", 4, "Before the heat", "At first light, we follow the water into the date gardens."],
+        ["quote", 5, "The sound leads us", "We hear the falaj before we see it, just beyond a low stone wall."],
+        ["title", 4, "Under the palms", "A small channel turns. A garden wakes."]],
+      ar: ["صباح عُماني",
+        ["title", 4, "قبل أن تشتدّ الشمس", "مع أول الضوء نتبع مجرى الماء إلى بساتين النخيل."],
+        ["quote", 5, "دلّنا الصوت", "سمعنا خرير الفلج قبل أن نراه، خلف جدار قصير من الحجارة."],
+        ["title", 4, "تحت النخيل", "ينعطف ساقي الفلج، ويستيقظ البستان."]]
+    }
+  };
+  function sample(lang = "ar", template = "launch") {
+    const pack = templates[choice(template, Object.keys(templates), "template", "القالب")];
+    const [name, ...rows] = pack[choice(lang, ["ar", "en"], "language", "خيار اللغة")];
+    return validate({ version: 1, lang, name, theme: pack.theme, format: pack.format,
+      scenes: rows.map(([style, seconds, title, body]) => ({ style, seconds, title, body })) });
+  }
+  function fromText(text, lang = "ar") {
+    requireThat(typeof text === "string" && text.trim() && text.length <= 25000,
+      "Enter up to 25,000 characters", "أدخل نصًا حتى ٢٥ ألف حرف");
+    const parts = text.trim().replace(/\r\n?/g, "\n").split(/\n[ \t]*\n+/);
+    const scenes = parts.map((para, i) => {
+      const lines = para.trim().split("\n");
+      let title = lines.shift().replace(/^#{1,6}\s+/, "").trim();
+      if (title.length > 100) {
+        const split = title.lastIndexOf(" ", 99);
+        if (split > 0) {
+          lines.unshift(title.slice(split + 1));
+          title = title.slice(0, split);
+        } else {
+          lines.unshift(title);
+          title = (lang === "ar" ? "المشهد " : "Scene ") + (i + 1);
+        }
+      }
+      const body = lines.join("\n").trim();
+      return { title, body, style: "title", seconds: Math.min(30, Math.max(3,
+        Math.ceil((title + " " + body).trim().split(/\s+/).length / 2.5) + 1)) };
+    });
+    return validate({ version: 1, name: scenes[0].title.length <= 80 ? scenes[0].title : "Ghayl Frames",
+      lang, format: "wide", theme: "lagoon", scenes });
+  }
+  function srt(p) {
+    const pad = n => String(n).padStart(2, "0");
+    const stamp = t => [Math.floor(t / 3600), Math.floor(t / 60) % 60, t % 60].map(pad).join(":") + ",000";
+    let t = 0;
+    return p.scenes.map((s, i) => {
+      const begin = stamp(t);
+      t += s.seconds;
+      const lines = [s.title, s.body].join("\n").split("\n").filter(x => x.trim()).join("\n")
+        .replace(/-->/g, "→").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      return (i + 1) + "\n" + begin + " --> " + stamp(t) + "\n" + lines + "\n";
+    }).join("\n");
+  }
+  async function loadImages(p) {
+    const images = [];
+    let pixels = 0;
+    for (const scene of p.scenes) {
+      if (!scene.image) { images.push(null); continue; }
+      const img = new Image();
+      img.src = imageData(scene.image);
+      await img.decode();
+      const amount = img.naturalWidth * img.naturalHeight;
+      pixels += amount;
+      requireThat(amount > 0 && amount <= 16000000 && pixels <= 64000000,
+        "Use smaller images (16 MP each, 64 MP total)", "صغّر الصور إلى ١٦ ميغابكسل للصورة و٦٤ للمشروع");
+      images.push(img);
+    }
+    return images;
+  }
+
+  globalThis.GhaylCore = Object.freeze({
+    validate, size: p => [...sizes[p.format]], duration, locate, sample, fromText, srt, loadImages
+  });
+})();
+
+</script>
+<script>
+// Ghayl Frames • Scene rendering is driven by the playhead, including the background.
+// Classic script shared by the editor, offline player and frame-by-frame exports.
+(() => {
+  "use strict";
+
+  const palettes = {
+    lagoon: {
+      base: "#06101f", deep: "#0c3344", ink: "#f1fffe", muted: "#b9d9e1",
+      accent: "#62f4d2", edge: "#46bde7", glass: "#143f59", panel: "#071a29",
+    },
+    dusk: {
+      base: "#160f2a", deep: "#432446", ink: "#fff7f0", muted: "#e8cbeb",
+      accent: "#ffbb8e", edge: "#c5a0ff", glass: "#663775", panel: "#210f2f",
+    },
+    paper: {
+      base: "#fffaf0", deep: "#d6ebe4", ink: "#162e36", muted: "#355962",
+      accent: "#006d62", edge: "#336f99", glass: "#abd7d2", panel: "#f8fcfa",
+    },
+  };
+  const sans = '"Segoe UI", "Noto Sans Arabic", Arial, sans-serif';
+  const mono = 'Consolas, "Liberation Mono", "Noto Sans Arabic", monospace';
+  const tau = 2 * Math.PI;
+  const clamp = (x) => Math.max(0, Math.min(1, x));
+  const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
+  const two = (n) => String(n).padStart(2, "0");
+  const segmenter = typeof Intl !== "undefined" && Intl.Segmenter
+    ? new Intl.Segmenter("en", { granularity: "grapheme" }) : null;
+
+  function direction(value, fallback) {
+    const first = value.match(/\p{Letter}/u);
+    if (!first) return fallback;
+    return /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}]/u.test(first[0])
+      ? "rtl" : "ltr";
+  }
+
+  function box(c, x, y, w, h, r, fill, stroke, weight = 1.5) {
+    r = Math.min(w / 2, h / 2, r);
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+    if (fill) {
+      c.fillStyle = fill;
+      c.fill();
+    }
+    if (stroke) {
+      c.strokeStyle = stroke;
+      c.lineWidth = weight;
+      c.stroke();
+    }
+  }
+
+  // Keep grapheme clusters whole, even inside a URL or a line of source code.
+  function wrap(c, value, width, code, fallback) {
+    const lines = [];
+    const fits = (s) => c.measureText(s).width <= width;
+    for (const paragraph of value.replace(/\r\n?/g, "\n").split("\n")) {
+      const dir = direction(paragraph, fallback);
+      c.direction = dir;
+      let line = "";
+      const put = () => {
+        lines.push({ text: line.trimEnd(), dir });
+        line = "";
+      };
+      for (let token of paragraph.replace(/\t/g, "  ").match(/\S+|\s+/gu) || []) {
+        if (fits(line + token)) {
+          line += token;
+          continue;
+        }
+        if (line.trim()) put();
+        if (!code) {
+          if (!token.trim()) continue;
+          line = "";
+        }
+        if (fits(line + token)) {
+          line += token;
+          continue;
+        }
+        const parts = segmenter ? segmenter.segment(token) : Array.from(token);
+        for (const part of parts) {
+          const letter = part.segment || part;
+          if (line && !fits(line + letter)) put();
+          line += letter;
+        }
+      }
+      put();
+    }
+    return lines;
+  }
+
+  // Layout is independent of time. Retain one scene's measurements per canvas
+  // so that long titles and code do not need hundreds of metric calls per frame.
+  const layouts = new WeakMap();
+
+  function measure(c, cache, values, area, limit, font, fallback, code = false) {
+    const key = JSON.stringify([values, area.w, area.h, limit, font, fallback, code]);
+    if (cache.has(key)) return cache.get(key);
+    const face = code ? mono : sans;
+    let lo = 1;
+    let hi = Math.floor(limit);
+    let result;
+    while (lo <= hi) {
+      const size = Math.floor((lo + hi) / 2);
+      c.font = font + " " + size + "px " + face;
+      const groups = values.map((value) => wrap(c, value, area.w * 0.985, code, fallback));
+      let up = size * 0.84;
+      let down = size * 0.28;
+      let count = 0;
+      for (const group of groups) {
+        for (const line of group) {
+          c.direction = line.dir;
+          const m = c.measureText(line.text);
+          up = Math.max(up, m.actualBoundingBoxAscent || 0);
+          down = Math.max(down, m.actualBoundingBoxDescent || 0);
+          count++;
+        }
+      }
+      const leading = up + down + size * (font >= 700 ? 0.13 : 0.26);
+      const height = count * leading;
+      // Pathological newline-heavy input may exceed the area even at one pixel.
+      const squeeze = Math.min(1, area.h / height);
+      if (height <= area.h || size === 1) {
+        result = {
+          groups, leading: leading * squeeze, up, down, height: height * squeeze,
+          font: c.font, squeeze,
+        };
+        lo = size + 1;
+      } else {
+        hi = size - 1;
+      }
+    }
+    cache.set(key, result);
+    return result;
+  }
+
+  function write(c, metrics, group, area, color, align, offset = 0) {
+    const { leading, up, down, font, squeeze } = metrics;
+    let y = area.y + (area.h - (group.length - 1) * leading + (up - down) * squeeze) / 2 + offset;
+    if (squeeze < 1) {
+      c.save();
+      c.scale(1, squeeze);
+    }
+    c.font = font;
+    c.fillStyle = color;
+    for (const { text, dir } of group) {
+      c.direction = dir;
+      c.textAlign = align;
+      const x = area.x + (align === "center" ? area.w / 2 : align === "right" ? area.w : 0);
+      c.fillText(text, x, y / squeeze, area.w);
+      y += leading;
+    }
+    if (squeeze < 1) c.restore();
+  }
+
+  function backdrop(c, p, w, h, t, rtl, local) {
+    c.save();
+    if (rtl) {
+      c.translate(w, 0);
+      c.scale(-1, 1);
+    }
+    const sky = c.createRadialGradient(w * 0.81, h * 0.41, 0, w * 0.77, h * 0.47, w * 0.84);
+    sky.addColorStop(0, p.deep);
+    sky.addColorStop(1, p.base);
+    c.fillStyle = sky;
+    c.fillRect(0, 0, w, h);
+
+    // Contour lines inspired by the streams under the mountain terraces.
+    if (local < 0.95) {
+      const shift = (1 - Math.pow(1 - local / 0.95, 2)) * 1.7 - 0.35;
+      const gleam = c.createLinearGradient(w * shift - 320, 0, w * shift + 260, 140);
+      gleam.addColorStop(0, p.accent + "00");
+      gleam.addColorStop(0.5, p.accent + "19");
+      gleam.addColorStop(1, p.accent + "00");
+      c.fillStyle = gleam;
+      c.fillRect(0, 0, w, h);
+    }
+    const ink = c.createLinearGradient(0, 0, w, 0);
+    ink.addColorStop(0, p.accent + "05");
+    ink.addColorStop(0.46, p.edge + "16");
+    ink.addColorStop(1, p.accent + "46");
+    c.strokeStyle = ink;
+    c.lineWidth = 1.45;
+    const rise = Math.sin(t * 0.67) * 46;
+    for (let i = 0; i < 30; i++) {
+      c.beginPath();
+      c.moveTo(-5, h - 105 + i * 9);
+      c.bezierCurveTo(
+        w * 0.54, h + 20 - i * 14 + rise,
+        w * 0.72, h * 0.14 + i * 31 - rise,
+        w + 5, h * 0.19 + i * 18,
+      );
+      c.stroke();
+    }
+    c.restore();
+  }
+
+  // Project the rounded edges of an acrylic frame stack onto an isometric plane.
+  function prism(c, p, x, y, size, t, intro) {
+    c.save();
+    c.translate(x, y + Math.sin(t * 1.4) * 12);
+    const scale = (size / 600) * (1 - 0.055 * intro);
+    c.scale(scale, scale);
+    const light = c.createRadialGradient(0, 0, 0, 0, 0, 300);
+    light.addColorStop(0, p.accent + "4d");
+    light.addColorStop(1, p.accent + "00");
+    c.fillStyle = light;
+    c.fillRect(-300, -300, 600, 600);
+    for (let i = 0; i < 5; i++) {
+      c.save();
+      const k = i - 2;
+      const spread = 1 + Math.sin(t * 1.1) * 0.095 + intro * 0.14;
+      c.translate(k * 52 * spread, -k * 22 * spread);
+      c.transform(0.86, 0.31 + Math.sin(t * 0.71) * 0.04, 0, 1, 0, 0);
+      const pane = c.createLinearGradient(-180, -180, 180, 180);
+      pane.addColorStop(0, p.accent + "88");
+      pane.addColorStop(0.48, p.glass + (i === 4 ? "d6" : "52"));
+      pane.addColorStop(1, p.edge + "6e");
+      box(c, -174, -167, 348, 334, 42, pane, p.accent + "ab", 3);
+      box(c, -164, -157, 328, 314, 36, null, p.ink + "54");
+      if (i === 4) {
+        c.fillStyle = p.accent;
+        c.beginPath();
+        c.moveTo(-43, -70);
+        c.lineTo(75, 0);
+        c.lineTo(-43, 70);
+        c.closePath();
+        c.fill();
+      }
+      c.restore();
+    }
+    c.restore();
+  }
+
+  function photo(c, p, image, area, intro) {
+    const { x, y, w, h } = area;
+    const iw = image.naturalWidth || image.width;
+    const ih = image.naturalHeight || image.height;
+    if (!(iw && ih)) return;
+    const scale = Math.min((w - 24) / iw, (h - 24) / ih) * (1 - 0.026 * intro);
+    const dw = iw * scale;
+    const dh = ih * scale;
+    const dx = x + (w - dw) / 2;
+    const dy = y + (h - dh) / 2;
+    box(c, dx - 12, dy - 12, dw + 24, dh + 24, 14, p.panel, p.edge + "94", 2);
+    c.drawImage(image, dx, dy, dw, dh);
+  }
+
+  function headline(s) {
+    const { c, p, a, scene, cache, dir, align, intro, quote } = s;
+    const hasBody = scene.body.trim().length > 0;
+    const gap = hasBody ? 28 : 0;
+    const titleBox = { ...a, h: hasBody ? a.h * 0.51 : a.h };
+    const title = measure(c, cache, [scene.title], titleBox, quote ? 114 : 146, 800, dir);
+    const room = { ...a, h: a.h - title.height - gap };
+    const body = hasBody ? measure(c, cache, [scene.body], room, 53, 500, dir) : null;
+    const stackHeight = title.height + gap + (body?.height || 0);
+    const top = a.y + (a.h - stackHeight) / 2;
+    const dock = quote ? "center" : align;
+    write(c, title, title.groups[0], { ...a, y: top, h: title.height }, p.ink, dock, 11 * intro);
+    if (body) {
+      const rect = { ...a, y: top + title.height + gap, h: body.height };
+      write(c, body, body.groups[0], rect, p.muted, dock, 18 * intro);
+    }
+  }
+
+  function quotation(s) {
+    const { c, p, a, intro } = s;
+    const r = Math.min(88, a.h * 0.15);
+    c.save();
+    c.translate(a.x + a.w / 2, a.y + r * 0.5 + 8 * intro);
+    c.scale(r / 100, r / 100);
+    for (const x of [-53, 10]) {
+      c.beginPath();
+      c.moveTo(x, 32);
+      c.quadraticCurveTo(x - 7, -28, x + 40, -40);
+      c.lineTo(x + 40, -24);
+      c.quadraticCurveTo(x + 21, -16, x + 22, -2);
+      c.lineTo(x + 43, -2);
+      c.lineTo(x + 43, 32);
+      c.closePath();
+      c.fillStyle = p.accent;
+      c.fill();
+    }
+    c.restore();
+    headline({ ...s, a: { ...a, y: a.y + r, h: a.h - r }, quote: true });
+  }
+
+  function detail(s) {
+    const { c, p, a, scene, cache, dir, align, rtl, intro, local } = s;
+    const isCode = scene.style === "code";
+    const headBox = { ...a, h: a.h * 0.28 };
+    const title = measure(c, cache, [scene.title], headBox, 96, 800, dir);
+    write(c, title, title.groups[0], { ...headBox, h: title.height }, p.ink, align, 9 * intro);
+    const y = a.y + title.height + 32;
+    const h = a.h - title.height - 32;
+    if (isCode) {
+      box(c, a.x, y, a.w, h, 25, p.panel, p.edge + "87", 2);
+      for (let i = 0; i < 3; i++) {
+        box(c, a.x + 30 + i * 25, y + 24, 13, 13, 7, [p.accent, p.edge, p.muted][i]);
+      }
+      box(c, a.x, y + 59, a.w, 2, 0, p.edge + "38");
+      const rect = { x: a.x + 32, y: y + 76, w: a.w - 64, h: h - 96 };
+      const text = measure(c, cache, [scene.body], rect, 48, 500, "ltr", true);
+      write(c, text, text.groups[0], rect, p.ink, "left");
+      const progress = clamp(local / scene.seconds);
+      box(c, a.x + 8, y + 58, (a.w - 16) * progress, 3, 0, p.accent);
+      return;
+    }
+
+    const lines = scene.body.split(/\r?\n/).map((v) => v.trim()).filter(Boolean);
+    if (!lines.length) return;
+    // Group unusually long lists so badges and gutters never consume the content.
+    const perGroup = Math.ceil(lines.length / 8);
+    const values = [];
+    for (let i = 0; i < lines.length; i += perGroup) {
+      const entries = lines.slice(i, i + perGroup);
+      values.push(entries.map((entry, j) => (j ? (i + j + 1) + ". " : "") + entry).join("\n"));
+    }
+    const gap = 12;
+    const count = values.length;
+    const usable = h - (count - 1) * gap;
+    const badge = Math.min(62, (usable / count) * 0.71);
+    const inset = badge + 50;
+    const rect = {
+      x: a.x + (rtl ? 23 : inset), w: a.w - inset - 23, h: usable * 0.83,
+    };
+    const body = measure(c, cache, values, rect, 56, 500, dir);
+    const extra = (usable - body.height) / count;
+    let top = y;
+    for (let i = 0; i < count; i++) {
+      const move = (1 - ease((local - i * 0.056) / 0.48)) * (rtl ? -15 : 15);
+      const group = body.groups[i];
+      const rowH = group.length * body.leading + extra;
+      const d = Math.max(1, Math.min(badge, rowH * 0.92));
+      const left = rtl ? a.x + a.w - d - 20 : a.x + 20;
+      c.save();
+      c.translate(move, 0);
+      box(c, a.x, top, a.w, rowH, 20, p.panel + "d9", p.edge + "45");
+      box(c, left, top + (rowH - d) / 2, d, d, d / 2, p.accent);
+      c.font = "700 " + d * 0.49 + "px " + sans;
+      c.fillStyle = p.panel;
+      c.direction = "ltr";
+      c.textAlign = "center";
+      c.fillText(String(i * perGroup + 1), left + d / 2, top + rowH / 2 + d * 0.17, d * 0.8);
+      write(c, body, group, { ...rect, y: top, h: rowH }, p.ink, align);
+      c.restore();
+      top += rowH + gap;
+    }
+  }
+
+  function furniture(s, project, w, h, pad, cue, time) {
+    const { c, p, rtl, cache, dir, align } = s;
+    const length = project.scenes.length;
+    const label = project.name.replace(/\s+/g, " ").trim();
+    const rect = { x: rtl ? pad + 205 : pad + 48, y: pad - 11, w: w - 2 * pad - 253, h: 56 };
+    const name = measure(c, cache, [label], rect, 32, 700, dir);
+    write(c, name, name.groups[0], rect, p.ink, align);
+    const origin = rtl ? w - pad - 30 : pad;
+    for (let i = 0; i < 3; i++) {
+      box(c, origin + i * 9, pad + 7 - i * 3, 7, 26, 3, p.accent);
+    }
+    c.fillStyle = p.muted;
+    c.font = "600 29px " + mono;
+    c.direction = "ltr";
+    c.textAlign = rtl ? "left" : "right";
+    c.fillText(two(cue.index + 1) + " / " + two(length), rtl ? pad : w - pad, pad + 27, 184);
+    const track = w - 2 * pad;
+    const scale = track / cue.total;
+    const gap = Math.min(9, scale * 0.15);
+    let elapsed = 0;
+    for (const item of project.scenes) {
+      const x = pad + elapsed * scale;
+      const width = item.seconds * scale - gap;
+      const played = width * clamp((time - elapsed) / item.seconds);
+      box(c, rtl ? w - x - width : x, h - pad - 7, width, 6, 3, p.muted + "50");
+      if (played > 0) box(c, rtl ? w - x - played : x, h - pad - 7, played, 6, 3, p.accent);
+      elapsed += item.seconds;
+    }
+  }
+
+  globalThis.GhaylDraw = function draw(ctx, project, seconds, images = []) {
+    const cue = globalThis.GhaylCore.locate(project, seconds);
+    const { scene, index, start, local } = cue;
+    const time = start + local;
+    const image = images[index];
+    const p = palettes[project.theme] || palettes.lagoon;
+    const rtl = project.lang === "ar";
+    const scale = Math.min(ctx.canvas.width, ctx.canvas.height) / 1000;
+    if (!(scale > 0)) return;
+    const w = ctx.canvas.width / scale;
+    const h = ctx.canvas.height / scale;
+    const wide = w > h * 1.25;
+    const tall = h > w * 1.25;
+    const pad = wide ? 79 : 64;
+    const area = { x: pad, y: pad + 88, w: w - 2 * pad, h: h - 2 * pad - 154 };
+    const intro = 1 - ease(local / 0.63);
+    const dir = rtl ? "rtl" : "ltr";
+    const key = JSON.stringify([scene.title, scene.body, scene.style, project.name, dir, !!image, w, h]);
+    if (layouts.get(ctx)?.key !== key) layouts.set(ctx, { key, cache: new Map() });
+    const { cache } = layouts.get(ctx);
+
+    ctx.save();
+    try {
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
+      ctx.textBaseline = "alphabetic";
+      backdrop(ctx, p, w, h, time, rtl, local);
+      const showPrism = scene.style === "title" && !image;
+      if (image || showPrism) {
+        const art = { ...area };
+        if (wide) {
+          art.w *= 0.4;
+          area.w -= art.w + 53;
+          if (rtl) area.x += art.w + 53;
+          else art.x += area.w + 53;
+        } else {
+          art.h *= tall ? 0.42 : 0.36;
+          area.h -= art.h + 30;
+          if (image) area.y += art.h + 30;
+          else art.y += area.h + 30;
+        }
+        if (image) photo(ctx, p, image, art, intro);
+        else prism(ctx, p, art.x + art.w / 2, art.y + art.h / 2, Math.min(art.w, art.h), time, intro);
+      }
+      const align = rtl ? "right" : "left";
+      const s = { c: ctx, p, a: area, scene, cache, rtl, dir, align, local, intro };
+      if (scene.style === "quote") quotation(s);
+      else if (scene.style === "steps" || scene.style === "code") detail(s);
+      else headline(s);
+      furniture(s, project, w, h, pad, cue, time);
+    } finally {
+      ctx.restore();
+    }
+  };
+})();
+
+</script>
+  <script>
+    (() => {
+      "use strict";
+      const lang = document.documentElement.lang;
+      const ar = lang === 'ar';
+      const $ = id => document.getElementById(id);
+      const other = ar ? 'en' : 'ar';
+      const language = $('language');
+      language.textContent = ar ? 'English' : 'العربية';
+      language.hreflang = other;
+      language.dir = ar ? 'ltr' : 'rtl';
+      document.querySelectorAll('.guide').forEach(link => {
+        link.href = 'https://github.com/GhaylStack/GhaylStack.github.io/blob/main/frames/docs/' + lang + '.md';
+      });
+      document.querySelector('.presets').setAttribute('aria-label', ar ? 'القالب' : 'Template');
+      $('pos').setAttribute('aria-label', ar ? 'موضع التشغيل' : 'Playback position');
+      const templates = Array.from(document.querySelectorAll('[data-template]'));
+      const canvas = $('preview');
+      const ctx = canvas.getContext('2d');
+      const { sample, duration, size } = globalThis.GhaylCore;
+      let project;
+      let total;
+      let seconds;
+      let request = null;
+      let origin = 0;
+
+      function clock(t) {
+        return [Math.floor(t / 60), Math.floor(t % 60)]
+          .map(n => String(n).padStart(2, '0')).join(':');
+      }
+
+      function seek(t) {
+        seconds = Math.max(0, Math.min(t, total));
+        globalThis.GhaylDraw(ctx, project, Math.min(total - 0.001, seconds));
+        $('pos').value = String(seconds);
+        const time = clock(seconds) + ' / ' + clock(total);
+        if ($('clock').textContent !== time) {
+          $('clock').textContent = time;
+          $('pos').setAttribute('aria-valuetext', time);
+        }
+      }
+
+      function playing(active) {
+        $('play').setAttribute('aria-pressed', String(active));
+        $('play').setAttribute('aria-label', active ? (ar ? 'إيقاف مؤقت' : 'Pause') : (ar ? 'تشغيل' : 'Play'));
+      }
+
+      function pause() {
+        if (request !== null) cancelAnimationFrame(request);
+        request = null;
+        playing(false);
+      }
+
+      function tick(now) {
+        seek((now - origin) / 1000);
+        if (seconds >= total) pause();
+        else request = requestAnimationFrame(tick);
+      }
+
+      $('play').addEventListener('click', () => {
+        if (request !== null) return pause();
+        if (seconds >= total) seek(0);
+        origin = performance.now() - seconds * 1000;
+        playing(true);
+        request = requestAnimationFrame(tick);
+      });
+      $('pos').addEventListener('input', event => {
+        pause();
+        seek(Number(event.target.value));
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) pause();
+      });
+
+      function transcript() {
+        const list = $('script');
+        list.replaceChildren();
+        let offset = 0;
+        for (const scene of project.scenes) {
+          const start = offset;
+          offset += scene.seconds;
+          const li = document.createElement('li');
+          const button = document.createElement('button');
+          const time = document.createElement('small');
+          const body = document.createElement('span');
+          const title = document.createElement('b');
+          time.textContent = clock(start);
+          title.textContent = scene.title;
+          body.append(title, scene.body);
+          button.append(time, body);
+          button.addEventListener('click', () => {
+            pause();
+            seek(start);
+            $('play').focus();
+          });
+          li.append(button);
+          list.append(li);
+        }
+      }
+
+      function select(template) {
+        pause();
+        project = sample(lang, template);
+        canvas.style.aspectRatio = project.format === 'vertical' ? '9/16' : '16/9';
+        canvas.style.width = project.format === 'vertical' ? '31.64%' : '100%';
+        canvas.style.marginInline = 'auto';
+        [canvas.width, canvas.height] = size(project);
+        total = duration(project);
+        $('pos').max = String(total);
+        canvas.setAttribute('aria-label', project.name);
+        for (const tab of templates) {
+          tab.setAttribute('aria-pressed', String(tab.dataset.template === template));
+        }
+        const suffix = '&template=' + template;
+        $('edit').href = 'Ghayl-Frames.html?lang=' + lang + suffix;
+        language.href = '?lang=' + other + suffix;
+        $('commands').textContent = 'node cli.mjs init demo.json --lang ' + lang +
+          ' --template ' + template + '\nnode cli.mjs render demo.json demo.mp4';
+        transcript();
+        seek(0);
+      }
+
+      templates.forEach(tab => {
+        tab.addEventListener('click', () => select(tab.dataset.template));
+      });
+      const preferred = new URLSearchParams(location.search).get('template');
+      select(templates.some(t => t.dataset.template === preferred) ? preferred : 'launch');
+
+      let reset;
+      $('copy').addEventListener('click', async () => {
+        const code = $('commands');
+        const button = $('copy');
+        try {
+          await navigator.clipboard.writeText(code.textContent);
+          button.textContent = ar ? 'تم النسخ' : 'Copied';
+        } catch {
+          const selection = window.getSelection();
+          if (selection) {
+            const range = document.createRange();
+            range.selectNodeContents(code);
+            selection.removeAllRanges();
+            selection.addRange(range);
+          }
+          button.textContent = ar ? 'انسخ النص المحدّد' : 'Copy the selected text';
+        }
+        clearTimeout(reset);
+        reset = setTimeout(() => {
+          button.textContent = ar ? 'انسخ الأمرين' : 'Copy commands';
+        }, 2500);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "name": "Ghayl Stack • Quick lesson",
+  "lang": "en",
+  "format": "wide",
+  "theme": "dusk",
+  "scenes": [
+    {
+      "title": "Find a change in Git",
+      "body": "Three commands to review a project before a commit.",
+      "seconds": 3,
+      "style": "title"
+    },
+    {
+      "title": "Which files changed?",
+      "body": "git status --short",
+      "seconds": 5,
+      "style": "code"
+    },
+    {
+      "title": "Read the changes",
+      "body": "git diff\ngit diff --staged",
+      "seconds": 5,
+      "style": "code"
+    },
+    {
+      "title": "Compare the results",
+      "body": "First, read the changes in your working tree.\nThen review the changes ready to commit.",
+      "seconds": 5,
+      "style": "steps"
+    }
+  ]
+}

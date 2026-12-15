@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "name": "Ghayl Frames",
+  "lang": "en",
+  "format": "wide",
+  "theme": "lagoon",
+  "scenes": [
+    {
+      "title": "Your first cut",
+      "body": "A short film starts with a few lines.",
+      "seconds": 4,
+      "style": "title"
+    },
+    {
+      "title": "Build a scene",
+      "body": "Write a headline\nAdd a photograph\nSet the timing",
+      "seconds": 5,
+      "style": "steps"
+    },
+    {
+      "title": "One story. Three screens.",
+      "body": "Switch between wide, square and vertical before you export.",
+      "seconds": 4,
+      "style": "quote"
+    }
+  ]
+}
