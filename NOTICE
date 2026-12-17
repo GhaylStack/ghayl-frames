@@ -1,0 +1,13 @@
+Ghayl Frames · غيل فريمز
+Copyright (c) 2026 GhaylStack contributors
+
+The editor, player, examples and CLI are distributed under the included MIT license.
+The GhaylStack name and marks identify their origin. Project authors retain their
+own rights in imported media. Publish only material you have permission to use.
+
+Source before the split: https://github.com/GhaylStack/GhaylStack.github.io/tree/161fe740808c1c220699a48efb7e92a88d370ec3/frames
+Playwright Core (Apache-2.0) is installed separately by npm. Chrome and FFmpeg
+are external programs. No browser, codec package or fonts are bundled.
+
+يشمل ترخيص MIT المرفق المحرّر والمشغّل والأمثلة وأدوات الأوامر. احتفظ بإشعار الحقوق
+عند إعادة توزيع المصدر. راجع حقوق الصور والصوت قبل نشر مشروعك.

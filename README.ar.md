@@ -46,3 +46,5 @@ node cli.mjs render lesson.json lesson.mp4
 ~~~
 
 [صيغة المشروع](docs/format.md) · [دليل الوكيل البرمجي](agent/ghayl-frames/SKILL.md) · [الاختبارات](test/) · [ملاحظات الإصدار](RELEASE.md)
+
+[ترخيص MIT](LICENSE) · [سجل التغييرات](CHANGELOG.md) · [الدعم](SUPPORT.md) · [المساهمة](CONTRIBUTING.md) · [الأمان](SECURITY.md)

@@ -46,3 +46,5 @@ node cli.mjs render lesson.json lesson.mp4
 ~~~
 
 [Project format](docs/format.md) · [Coding agent guide](agent/ghayl-frames/SKILL.md) · [Browser and export tests](test/) · [Release notes](RELEASE.md)
+
+[MIT license](LICENSE) · [Changes](CHANGELOG.md) · [Support](SUPPORT.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)

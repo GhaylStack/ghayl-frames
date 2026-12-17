@@ -1,0 +1,12 @@
+name: "Feature / اقتراح"
+description: "Task and expected outcome / المهمة والنتيجة المطلوبة"
+body:
+  - type: markdown
+    attributes:
+      value: "Use synthetic data only. Security issues belong in private reports. استخدم بيانات تجريبية وأرسل البلاغات الأمنية سرًا."
+  - type: textarea
+    id: details
+    attributes:
+      label: "Task and expected outcome / المهمة والنتيجة المطلوبة"
+    validations:
+      required: true

@@ -1,0 +1,12 @@
+name: "Guide / توثيق"
+description: "Page, language and correction / الصفحة واللغة والتصحيح"
+body:
+  - type: markdown
+    attributes:
+      value: "Use synthetic data only. Security issues belong in private reports. استخدم بيانات تجريبية وأرسل البلاغات الأمنية سرًا."
+  - type: textarea
+    id: details
+    attributes:
+      label: "Page, language and correction / الصفحة واللغة والتصحيح"
+    validations:
+      required: true

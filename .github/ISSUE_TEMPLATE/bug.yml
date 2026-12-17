@@ -1,0 +1,12 @@
+name: "Bug / خلل"
+description: "Version, browser, OS, steps, expected and actual result / الإصدار والمتصفح والنظام والخطوات والمتوقع والنتيجة"
+body:
+  - type: markdown
+    attributes:
+      value: "Use synthetic data only. Security issues belong in private reports. استخدم بيانات تجريبية وأرسل البلاغات الأمنية سرًا."
+  - type: textarea
+    id: details
+    attributes:
+      label: "Version, browser, OS, steps, expected and actual result / الإصدار والمتصفح والنظام والخطوات والمتوقع والنتيجة"
+    validations:
+      required: true
