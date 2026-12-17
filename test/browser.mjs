@@ -228,6 +228,15 @@ async function testStudio() {
 }
 
 try {
+  for (const lang of ["ar", "en"]) {
+    const page = await browser.newPage({ viewport: {width:320,height:780} });
+    await page.goto(new URL("../docs/" + lang + "/index.html",import.meta.url).href);
+    await page.locator("input").fill(lang === "ar" ? "تصدير الفيديو" : "Export video");
+    await page.locator("input").press("Enter");
+    await page.waitForURL("**/export/index.html", {timeout:10000});
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    await page.close();
+  }
   await testStudio();
   await testMobile();
   await testDesktop();

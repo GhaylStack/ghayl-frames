@@ -12,13 +12,20 @@
   const input = document.querySelector("input");
   const cards = [...document.querySelectorAll("article")];
   function update() {
-    const words = fold(input.value).trim().split(/\s+/);
-    let visible = 0;
-    for (const card of cards) {
-      const index = fold(card.textContent + " " + card.dataset.keywords);
+    const query = fold(input.value).trim();
+    const words = query.split(/\s+/);
+    const results = cards.map(card => {
+      const heading = fold(card.querySelector("h2").textContent);
+      const summary = fold(card.textContent);
+      const index = summary + " " + fold(card.dataset.keywords);
       card.hidden = !words.every(w => index.includes(w));
-      if (!card.hidden) visible++;
-    }
+      const score = !query ? 0 : heading.includes(query) ? 3 :
+        words.every(word => heading.includes(word)) ? 2 : summary.includes(query) ? 1 : 0;
+      return { card, score };
+    });
+    results.sort((a,b) => b.score - a.score);
+    document.querySelector("section").replaceChildren(...results.map(r => r.card));
+    const visible = results.filter(r => !r.card.hidden).length;
     document.querySelector("#none").hidden = !!visible;
   }
   input.addEventListener("input", update);
