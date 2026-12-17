@@ -1,0 +1,132 @@
+name: Ghayl Frames
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ghayl-frames-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  compatibility:
+    name: Projects and recovery on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node build.mjs --check
+      - run: npm test
+      - name: Install pinned browsers with Linux system libraries
+        if: runner.os == 'Linux'
+        run: node node_modules/playwright-core/cli.js install --with-deps --only-shell chromium firefox webkit
+      - name: Install pinned browsers
+        if: runner.os != 'Linux'
+        run: node node_modules/playwright-core/cli.js install --only-shell chromium firefox webkit
+      - run: npm run test:engines
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Test project format, CLI and reproducible pages
+        run: |
+          node build.mjs --check
+          npm test
+      - name: Prepare browser and local encoder
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          google-chrome --version
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-core
+          fc-match :lang=ar
+      - name: Exercise mobile and desktop editor in Chrome
+        run: npm run test:browser
+      - name: Render Arabic MP4 and verify H.264, audio, duration and motion
+        run: node test/film.mjs "$RUNNER_TEMP/frames-test.mp4"
+      - name: Render the full Arabic product example
+        run: |
+          node cli.mjs render examples/launch-ar.json "$RUNNER_TEMP/Ghayl-Frames-AR.mp4"
+          frames=$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$RUNNER_TEMP/Ghayl-Frames-AR.mp4")
+          test "$frames" = 390
+      - name: Package editor, source and samples
+        run: |
+          set -euo pipefail
+          version=$(node -p 'require("./package.json").version')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          mkdir -p "$RUNNER_TEMP/output"
+          base="Ghayl-Frames-$version"
+          git -C "$GITHUB_WORKSPACE" archive --format=zip --prefix="$base/" -o "$RUNNER_TEMP/output/$base.zip" HEAD
+          cp Ghayl-Frames.html "$RUNNER_TEMP/Ghayl-Frames-AR.mp4" "$RUNNER_TEMP/output/"
+          unzip -q "$RUNNER_TEMP/output/$base.zip" -d "$RUNNER_TEMP/verify-package"
+          cmp Ghayl-Frames.html "$RUNNER_TEMP/verify-package/$base/Ghayl-Frames.html"
+          (
+            cd "$RUNNER_TEMP/verify-package/$base"
+            test -s LICENSE
+            test -s SECURITY.md
+            test -s docs/ar.md
+            test -s docs/en.md
+            node build.mjs --check
+            node cli.mjs check examples/tutorial-ar.json
+            node cli.mjs build examples/story-en.json "$RUNNER_TEMP/frames-player"
+            test -s "$RUNNER_TEMP/frames-player/index.html"
+          )
+          cd "$RUNNER_TEMP/output"
+          sha256sum "$base.zip" Ghayl-Frames.html Ghayl-Frames-AR.mp4 > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - uses: actions/upload-artifact@v5
+        with:
+          name: frames-verified
+          path: ${{ runner.temp }}/output/
+          retention-days: 7
+          if-no-files-found: error
+
+  release:
+    needs: [verify, compatibility]
+    if: github.ref == 'refs/heads/main' && github.repository == 'GhaylStack/ghayl-frames'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v6
+        with:
+          name: frames-verified
+          path: output
+      - name: Publish a versioned release once
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(node -p 'require("./package.json").version')
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          tag="v$version"
+          (cd output && sha256sum -c SHA256SUMS.txt)
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists. Bump the version to publish new assets."
+            exit 0
+          fi
+          gh release create "$tag" --target "$GITHUB_SHA" \
+            --title "Ghayl Frames $version · غيل فريمز" --notes-file RELEASE.md \
+            "output/Ghayl-Frames-$version.zip" output/Ghayl-Frames.html output/Ghayl-Frames-AR.mp4 output/SHA256SUMS.txt

@@ -1,6 +1,9 @@
 {
   "name": "ghayl-frames",
-  "version": "1.1.0",
+  "version": "1.2.0",
+  "license": "MIT",
+  "repository": "github:GhaylStack/ghayl-frames",
+  "homepage": "https://ghaylstack.github.io/frames/",
   "private": true,
   "type": "module",
   "description": "Bilingual scene editor and local video renderer",
@@ -10,9 +13,10 @@
   "scripts": {
     "build": "node build.mjs",
     "test": "node --test test/core.test.mjs",
+    "test:engines": "node test/engines.mjs",
     "test:browser": "node test/browser.mjs"
   },
   "dependencies": {
-    "playwright-core": "1.56.1"
+    "playwright-core": "1.66.0"
   }
 }

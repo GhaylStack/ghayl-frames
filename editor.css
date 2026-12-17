@@ -289,3 +289,12 @@ header { gap: 12px; padding-block: 14px; }
   #add span { display: none; }
   .sequence .group #add { padding-inline: 9px; }
 }
+
+#recovery { margin: 0 auto 12px; max-width: 1568px; padding: 8px 16px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; background:var(--panel); }
+#recovery span { flex:1; min-width:10rem; }
+#draftList div { flex-wrap:wrap; }
+#draftList button:first-child { min-width: 100%; }
+#draftList button:last-child { margin-inline-start:auto; }
+#draftList button.previous { color:var(--mint); }
+#guide, #renderGuide { color:var(--mint); background:transparent; }
+#exportFallback { display:flex; gap:8px; flex-wrap:wrap; }

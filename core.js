@@ -30,7 +30,19 @@
       "Use an embedded PNG, JPEG or WebP image", "استخدم صورة مضمّنة من نوع PNG أو JPEG أو WebP");
     return source;
   }
-  function validate(input) {
+  // An editor can reuse validation of unchanged, immutable data URLs.
+  // Keep only the last validated set, never an unbounded global cache.
+  function createValidator() {
+    let known = new Set();
+    return input => {
+      const next = new Set();
+      const p = normalize(input, known, next);
+      known = next;
+      return p;
+    };
+  }
+  const validate = input => normalize(input, new Set(), new Set());
+  function normalize(input, known, next) {
     requireThat(input?.version === 1, "Expected a version 1 project", "يلزم مشروع بالإصدار ١");
     requireThat(Array.isArray(input.scenes) && input.scenes.length >= 1 && input.scenes.length <= 40,
       "Use 1–40 scenes", "عدد المشاهد من ١ إلى ٤٠");
@@ -61,17 +73,20 @@
       if (s.transition !== undefined)
         scene.transition = choice(s.transition, ["cut", "dissolve", "wipe"], "transition", "الانتقال");
       if (s.image != null && s.image !== "") {
-        scene.image = imageData(s.image);
+        scene.image = known.has(s.image) || next.has(s.image) ? s.image : imageData(s.image);
+        next.add(scene.image);
         bytes += scene.image.length;
         requireThat(bytes < 16 * MiB, "Project exceeds 16 MiB", "المشروع يتجاوز ١٦ ميبيبايت");
       }
       p.scenes.push(scene);
     }
     if (bytes > 15 * MiB) {
-      const json = JSON.stringify(p, null, 2);
+      // The image data has already been validated as unescaped ASCII. Count it
+      // separately to avoid allocating 16 MiB of JSON on every keystroke.
+      const json = JSON.stringify(p, (key, value) => key === "image" ? "" : value, 2);
       const count = typeof TextEncoder === "function" ? new TextEncoder().encode(json).length :
         encodeURIComponent(json).replace(/%[\dA-F]{2}/g, "_").length;
-      requireThat(count + 1 <= 16 * MiB, "Project exceeds 16 MiB", "المشروع يتجاوز ١٦ ميبيبايت");
+      requireThat(bytes + count + 1 <= 16 * MiB, "Project exceeds 16 MiB", "المشروع يتجاوز ١٦ ميبيبايت");
     }
     return p;
   }
@@ -176,12 +191,17 @@
   }
   async function loadImages(p) {
     const images = [];
+    const decoded = new Map();
     let pixels = 0;
     for (const scene of p.scenes) {
       if (!scene.image) { images.push(null); continue; }
-      const img = new Image();
-      img.src = imageData(scene.image);
-      await img.decode();
+      let img = decoded.get(scene.image);
+      if (!img) {
+        img = new Image();
+        img.src = imageData(scene.image);
+        await img.decode();
+        decoded.set(scene.image, img);
+      }
       const amount = img.naturalWidth * img.naturalHeight;
       pixels += amount;
       requireThat(amount > 0 && amount <= 16000000 && pixels <= 64000000,
@@ -192,6 +212,6 @@
   }
 
   globalThis.GhaylCore = Object.freeze({
-    validate, size: p => [...sizes[p.format]], duration, locate, sample, fromText, srt, loadImages
+    validate, createValidator, size: p => [...sizes[p.format]], duration, locate, sample, fromText, srt, loadImages
   });
 })();
