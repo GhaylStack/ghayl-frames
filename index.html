@@ -1313,7 +1313,15 @@ node cli.mjs render demo.json demo.mp4</code></pre>
         el.volume=item.connected ? 1 : v.volume/100;
         el.muted=!v.volume;
         if(!playing) el.pause();
-        if(Math.abs(el.currentTime-pos)>(playing&&!el.paused?0.14:0.001)) el.currentTime=pos;
+        // Repeated seeks while playing can starve a decoder on slower machines.
+        // Let the media clock run. Correct large drift only after a stable interval.
+        const drift=Math.abs(el.currentTime-pos);
+        const now=performance.now();
+        const resync=drift>0.4 && !el.seeking && !item.pending && now-(item.lastSeek||0)>900;
+        if(drift>0.001 && (!playing || el.paused || resync)) {
+          el.currentTime=pos;
+          item.lastSeek=now;
+        }
         if(playing&&el.paused&&!item.pending) {
           item.pending=true;
           el.play().catch(e=>{if(e.name!=="AbortError") fail(e);}).finally(()=>{item.pending=false;});
@@ -1324,6 +1332,23 @@ node cli.mjs render demo.json demo.mp4</code></pre>
       sync(seconds,false);
       await Promise.all(items.filter(item=>item?.el.seeking).map(item=>ready(item.el,"seeked")));
     }
+    async function prime() {
+      await Promise.all(items.filter(Boolean).map(async item=>{
+        await item.loaded;
+        const start=item.track.offset/30;
+        if(start) {
+          item.el.currentTime=start;
+          await ready(item.el,"seeked");
+        }
+        item.lastSeek=performance.now();
+      }));
+    }
+    function available(seconds) {
+      const at=Math.floor(seconds*30+1e-6);
+      return items.every(item=>!item || item.track.kind!=="video" ||
+        at<item.track.start || at>=item.track.start+item.track.length ||
+        (item.el.readyState>=2 && !item.el.seeking));
+    }
     function mix(context,dest) {
       for(const item of items) if(item?.track.volume) {
         const gain=context.createGain();
@@ -1332,7 +1357,7 @@ node cli.mjs render demo.json demo.mp4</code></pre>
         item.connected=true;
       }
     }
-    return {set,sync,pause,mix,seek,close:()=>set({}),get:i=>items[i]?.el,
+    return {set,sync,pause,mix,seek,prime,available,close:()=>set({}),get:i=>items[i]?.el,
       loaded:()=>Promise.all(items.map(item=>item?.loaded))};
   }
   globalThis.GhaylMedia={create};

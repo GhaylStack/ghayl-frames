@@ -952,6 +952,7 @@
   });
 
   function redraw() {
+    if(!media.available(Math.min(cursor,core.duration(project)-.00001))) return;
     globalThis.GhaylDraw(context,project,cursor,images,media);
     if(!$("clipEdit").hidden) {
       const mini=$("mini"), c=mini.getContext("2d");

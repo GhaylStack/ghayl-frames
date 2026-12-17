@@ -84,7 +84,18 @@ try {
   const capture=probe(movie);
   assert.ok(capture.some(t=>t.codec_type==="audio"));
   assert.equal(capture.find(t=>t.codec_type==="video").width,1920);
-  console.log("1080p browser export and draft recovery passed");
+  // The coloured test pattern must be visible throughout the recording.
+  // A fallback background with correctly mixed audio is still a failed export.
+  const raw=execFileSync("ffmpeg",["-v","error","-i",movie,"-vf","fps=4,scale=48:27",
+    "-pix_fmt","rgb24","-f","rawvideo","pipe:1"],{windowsHide:true});
+  const stride=48*27*3;
+  assert.ok(raw.length>=stride*3);
+  for(let k=0;k+stride<=raw.length;k+=stride) {
+    let reds=0;
+    for(let i=k;i<k+stride;i+=3) if(raw[i]>155 && raw[i+1]<110 && raw[i+2]<110) reds++;
+    assert.ok(reds>12,"Missing video pixels at sample "+k/stride);
+  }
+  console.log("1080p browser export, clip pixels and draft recovery passed");
   await el("closeExport").click();
   run(process.execPath,"cli.mjs","build",file,join(dir,"player"));
   await p.goto(new URL("file:///"+join(dir,"player","index.html").replaceAll("\\","/").replace(/^\//,"")).href);

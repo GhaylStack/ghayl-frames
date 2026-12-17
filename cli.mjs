@@ -90,7 +90,7 @@ async function startPlayer() {
   function paint(seconds) {
     t = Math.max(0, Math.min(total, seconds));
     media.sync(Math.min(t,total-.00001),playing);
-    globalThis.GhaylDraw(ctx,project,Math.min(t,total-.00001),images,media);
+    if(media.available(Math.min(t,total-.00001))) globalThis.GhaylDraw(ctx,project,Math.min(t,total-.00001),images,media);
     slider.value = String(t);
     byId("time").textContent = clock(t) + " / " + clock(total);
     const scene = core.locate(project, Math.min(t, total - 0.001)).scene;

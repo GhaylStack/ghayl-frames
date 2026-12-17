@@ -55,14 +55,12 @@
     const ctx = canvas.getContext("2d", { alpha: false, willReadFrequently: true });
     const media=GhaylMedia.create();
     const draw = seconds => globalThis.GhaylDraw(ctx, p, seconds, images,media);
-    draw(0);
     // On retry, bypass canvas capture if the browser supports explicit video
     // frames. Some compositors never sample a short, detached canvas.
     const direct = fallback && typeof MediaStreamTrackGenerator === "function" &&
       typeof VideoFrame === "function" && new MediaStreamTrackGenerator({ kind: "video" });
     const writer = direct ? direct.writable.getWriter() : null;
-    const stream = direct ? new MediaStream([direct]) : canvas.captureStream(30);
-    const videoTrack = stream.getVideoTracks()[0];
+    let stream, videoTrack, dest;
     let source, audio, recorder, frame, timer;
     try {
       media.set(p);
@@ -70,9 +68,8 @@
       if (audioFile || mix) {
         audio = new (globalThis.AudioContext || globalThis.webkitAudioContext)();
         await audio.resume();
-        const dest=audio.createMediaStreamDestination();
+        dest=audio.createMediaStreamDestination();
         media.mix(audio,dest);
-        stream.addTrack(dest.stream.getAudioTracks()[0]);
         if(audioFile) {
         if (audioFile.size > 96 * 1024 * 1024)
           throw Error("Audio limit is 96 MiB · الحد الأقصى للصوت ٩٦ ميبيبايت");
@@ -85,8 +82,11 @@
         source.connect(gain).connect(dest);
         }
       }
-      await media.loaded();
-      await media.seek(0);
+      await media.prime();
+      draw(0);
+      stream=direct ? new MediaStream([direct]) : canvas.captureStream(30);
+      videoTrack=stream.getVideoTracks()[0];
+      if(dest) stream.addTrack(dest.stream.getAudioTracks()[0]);
       signal.throwIfAborted();
       const rate=Math.round(canvas.width*canvas.height*({compact:2.8,high:9,balanced:5.5}[p.quality]||5.5));
       recorder = chooseRecorder(stream, !!audio, fallback,rate);
@@ -110,16 +110,17 @@
         try {
           if (document.hidden) throw Error("Keep this tab visible · أبقِ علامة التبويب في المقدمة");
           recorder.start(1000);
-          media.sync(0,true);
           draw(0);
+          media.sync(0,true);
           videoTrack.requestFrame?.();
           source?.start();
           const origin = performance.now();
           const tick = async now => {
             try {
-              const t = Math.max(0, (now - origin) / 1000);
+              const t = Math.max(0, (performance.now() - origin) / 1000);
               media.sync(Math.min(t,duration-.00001),true);
-              draw(Math.min(t, duration));
+              // Hold the last complete composite while a video is seeking.
+              if(media.available(Math.min(t,duration-.00001))) draw(Math.min(t,duration));
               if (writer) {
                 const image = new VideoFrame(canvas, { timestamp: Math.round(now * 1000) });
                 try { await writer.write(image); } finally { image.close(); }
@@ -149,7 +150,7 @@
       if (recorder && recorder.state !== "inactive") recorder.stop();
       media.close();
       writer?.releaseLock();
-      for (const track of stream.getTracks()) track.stop();
+      for (const track of stream?.getTracks()||[]) track.stop();
       if (audio) await audio.close().catch(() => {});
     }
   }
