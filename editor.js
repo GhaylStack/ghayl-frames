@@ -16,6 +16,7 @@
     save: ["Save project", "حفظ المشروع"],
     json: ["Download JSON without audio", "تنزيل JSON بدون الصوت"],
     help: ["Help & search", "الدليل والبحث"],
+    onlineHelp: ["Online guide", "الدليل عبر الإنترنت"],
     renderGuide: ["Export MP4 locally", "دليل تصدير MP4 محليًا"],
     resumeHint: ["A local draft is available on this device.", "توجد مسودة محفوظة على هذا الجهاز."],
     resume: ["Resume last draft", "استعادة آخر مسودة"],
@@ -306,6 +307,7 @@
       const base = "docs/" + ui + "/" + path + "index.html";
       $(id).href = location.protocol === "file:" ? "https://ghaylstack.github.io/frames/" + base : base;
     }
+    if (location.protocol === "file:") $("guide").textContent = t("onlineHelp");
     $("lang").lang = ui === "ar" ? "en" : "ar";
     $("play").setAttribute("aria-keyshortcuts", "Space");
   }

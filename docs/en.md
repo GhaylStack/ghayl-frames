@@ -2,6 +2,12 @@
 
 [العربية](ar.md) · [Open the editor](https://ghaylstack.github.io/frames/Ghayl-Frames.html?lang=en) · [Project](../README.md)
 
+## Recover a project in 1.2
+
+[Search the guide](https://ghaylstack.github.io/frames/docs/en/) or open docs/en/index.html in the ZIP offline. Return to the same browser profile and address. Choose Resume last draft after an interruption. After two successful saves, use Open previous as a copy in Drafts. This preserves the latest draft. Conflicting tabs create separate copies. Deleting a draft removes both revisions and their audio. Edits made after the last confirmed save can be lost.
+
+Identical images share one decoded bitmap. Offscreen previews render on demand. Undo keeps up to 32 changes within an additional 16 megapixels of historical images, so large image replacements can shorten history.
+
 ## Start a short video
 
 Open Ghayl-Frames.html in a recent browser. Choose **New project** and select **Tutorial**, or paste these paragraphs and choose **Create scenes**.
@@ -70,7 +76,7 @@ Open player/index.html for local playback. Keep its assets directory next to it.
 Install Google Chrome and FFmpeg with libx264 on the rendering computer. Install a suitable font for your script. Run the first command once to install the browser driver. Choose either render command depending on whether you have a voice track.
 
 ~~~sh
-npm install --ignore-scripts
+npm ci --ignore-scripts
 node cli.mjs render lesson.json lesson.mp4
 node cli.mjs render lesson.json narrated.mp4 --audio voice.wav
 ~~~

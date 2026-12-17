@@ -241,10 +241,10 @@
         <span lang="en">Ghayl Frames</span><span lang="ar">غيل فريمز</span>
       </a>
       <nav>
-        <a class="guide" href="https://github.com/GhaylStack/GhaylStack.github.io/blob/main/frames/docs/en.md">
+        <a class="guide" href="docs/en/index.html">
           <span lang="en">Guide</span><span lang="ar">الدليل</span>
         </a>
-        <a class="repo" href="https://github.com/GhaylStack/GhaylStack.github.io/tree/main/frames">GitHub</a>
+        <a class="repo" href="https://github.com/GhaylStack/ghayl-frames">GitHub</a>
         <a id="language" href="?lang=ar">العربية</a>
       </nav>
     </header>
@@ -263,7 +263,7 @@
               <span lang="en">Edit this template</span><span lang="ar">عدّل هذا القالب</span>
               <svg aria-hidden="true" class="arrow" width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
             </a>
-            <a class="action" id="zip" href="https://github.com/GhaylStack/GhaylStack.github.io/releases/download/frames-v1.1.0/Ghayl-Frames-1.1.0.zip">
+            <a class="action" id="zip" href="https://github.com/GhaylStack/ghayl-frames/releases/download/v1.2.0/Ghayl-Frames-1.2.0.zip">
               <svg aria-hidden="true" width="18" height="18" fill="none" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
               <span lang="en">Download ZIP</span><span lang="ar">نزّل ملف ZIP</span>
             </a>
@@ -326,7 +326,7 @@
           <h2 lang="en">Render an MP4 locally</h2><h2 lang="ar">صدّر فيديو MP4 على جهازك</h2>
           <p lang="en">Run these commands in the extracted project folder with Node.js 22.19+, Chrome and FFmpeg installed. Run npm install once first.</p>
           <p lang="ar">نفّذ الأمرين داخل مجلّد المشروع بعد فكّ الضغط وتثبيت <bdi dir="ltr">Node.js 22.19+</bdi> وChrome وFFmpeg. نفّذ <bdi dir="ltr">npm install</bdi> مرة واحدة قبل البدء.</p>
-          <a class="guide" href="https://github.com/GhaylStack/GhaylStack.github.io/blob/main/frames/docs/en.md">
+          <a class="guide" href="docs/en/index.html">
             <span lang="en">Read the setup guide</span><span lang="ar">اقرأ دليل التشغيل</span>
           </a>
         </div>
@@ -342,7 +342,7 @@ node cli.mjs render demo.json demo.mp4</code></pre>
     </main>
     <footer>
       <a href="https://github.com/GhaylStack">GhaylStack</a>
-      <a href="https://github.com/GhaylStack/GhaylStack.github.io/tree/main/frames">
+      <a href="https://github.com/GhaylStack/ghayl-frames">
         <span lang="en">Source on GitHub</span><span lang="ar">الشيفرة على GitHub</span>
       </a>
     </footer>
@@ -360,7 +360,7 @@ node cli.mjs render demo.json demo.mp4</code></pre>
       language.hreflang = other;
       language.dir = ar ? 'ltr' : 'rtl';
       document.querySelectorAll('.guide').forEach(link => {
-        link.href = 'https://github.com/GhaylStack/GhaylStack.github.io/blob/main/frames/docs/' + lang + '.md';
+        link.href = 'docs/' + lang + '/index.html';
       });
       document.querySelector('.presets').setAttribute('aria-label', ar ? 'القالب' : 'Template');
       $('pos').setAttribute('aria-label', ar ? 'موضع التشغيل' : 'Playback position');
@@ -392,7 +392,6 @@ node cli.mjs render demo.json demo.mp4</code></pre>
 
       if (location.protocol === 'file:') {
         $('zip').remove();
-        for (const guide of document.querySelectorAll('.guide')) guide.href = 'docs/' + lang + '.md';
       }
       function playing(active) {
         $('play').setAttribute('aria-pressed', String(active));

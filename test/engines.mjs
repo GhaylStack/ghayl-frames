@@ -125,6 +125,30 @@ async function exercise(engine) {
     await page.locator("#saveFallback").waitFor();
     assert.match(await page.locator("#renderGuide").getAttribute("href"), /docs\/en\/export/);
     await page.locator("#closeExport").click();
+    // Version 1.1 used the draft id as its only project key. Check
+    // that an old project survives the first save in the new layout.
+    const migrated = await page.evaluate(async () => {
+      const model = GhaylCore.sample("en");
+      const db = await new Promise((ok,fail) => {
+        const r = indexedDB.open("ghayl-frames-library", 1);
+        r.onsuccess = () => ok(r.result);
+        r.onerror = () => fail(r.error);
+      });
+      const key = "old-layout";
+      await new Promise((ok,fail) => {
+        const tx = db.transaction(["index","project"],"readwrite");
+        tx.objectStore("index").put({ id:key,version:1,name:model.name,sound:false,time:1 },key);
+        tx.objectStore("project").put(model,key);
+        tx.oncomplete = ok;
+        tx.onabort = () => fail(tx.error);
+      });
+      db.close();
+      await GhaylDrafts.change(key,1,{project:{...model,name:"edited"},cursor:1});
+      const prior = await GhaylDrafts.read(key,true);
+      await GhaylDrafts.change(key,2,null);
+      return [prior.project.name,(await GhaylDrafts.list()).some(row => row.id === key)];
+    });
+    assert.deepEqual(migrated, ["Ghayl Frames",false]);
     assert.deepEqual(errors, []);
     console.log("Recovery, audio, rollback, conflicting edits, 40 scenes and export fallback passed");
   } finally { await browser.close(); }

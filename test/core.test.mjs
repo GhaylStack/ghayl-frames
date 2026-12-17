@@ -129,3 +129,18 @@ test("40 scenes and exact end times across a 20-minute project", () => {
   assert.equal(C.locate(q, 1199.99).index, 39);
   assert.match(C.srt(q), /00:19:30,000 --> 00:20:00,000/);
 });
+
+test("offline guides and search indexes cover the same bilingual topics", () => {
+  const read = file => readFileSync(new URL("../docs/" + file,import.meta.url),"utf8");
+  const catalogs = ["ar","en"].map(lang => {
+    const rows = JSON.parse(read("search-" + lang + ".json"));
+    assert.ok(rows.length >= 8);
+    for (const row of rows) {
+      assert.match(row.url,/^[a-z0-9-]+\/$/);
+      assert.ok(read(lang + "/" + row.url + "index.html").includes(row.title));
+      assert.ok(read(lang + "/index.html").includes(row.url + "index.html"));
+    }
+    return rows.map(row => row.url);
+  });
+  assert.deepEqual(catalogs[0],catalogs[1]);
+});

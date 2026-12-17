@@ -1,0 +1,58 @@
+[
+  {
+    "url": "start/",
+    "title": "Make your first video",
+    "description": "Turn two paragraphs into scenes and check the timing before export.",
+    "text": "Open New project. Type a title on the first line, then a description. Leave one blank line before the next title. Choose Create scenes.\n\nTry this script\n\nMorning in Muscat\nWe start in Muttrah.\n\nAlong the corniche\nWe reach the market before noon.\n\nSet each scene to four seconds. Press Space outside the text fields. Check that the second title appears at four seconds and the video ends at eight. Download your project before changing devices.",
+    "aliases": "البداية أول فيديو launch tutorial story"
+  },
+  {
+    "url": "timeline/",
+    "title": "Arrange and split scenes",
+    "description": "Try the scissors and transitions without moving the soundtrack.",
+    "text": "Open Launch, select the second scene and preview Wipe. Change Entrance to Dissolve. It uses the first half second of the scene. The first scene has no incoming transition.\n\nSeek to six seconds and select the scissors. The five-second scene becomes two and three seconds. Edit the second part. The film still lasts 13 seconds.\n\nDrag a thumbnail or use the order arrows. Pictures and text move together. Sound stays in place. Splitting needs a full second on each side after rounding and room for one more scene. Use Undo to reverse the last edit.",
+    "aliases": "تقسيم المشاهد تلاشي مسح انتقال split dissolve wipe shortcuts"
+  },
+  {
+    "url": "recovery/",
+    "title": "Recover local drafts",
+    "description": "Resume the last committed save or open the previous save as a separate copy.",
+    "text": "Enable autosave in Drafts. After editing, wait for Saved locally. If the page closes unexpectedly, reopen the same address in the same browser profile and choose Resume last draft. Drafts lists other projects.\n\nChoose Open previous as a copy to undo a mistaken save. This requires two completed saves. The latest draft remains intact. If another tab edits the same draft, the conflicting change is saved separately.\n\nEdits made after the last confirmation can be lost. Only two saves per draft are retained. Deleting a draft removes both saves and their audio. If saving fails, download the project immediately and check storage permissions and space. Back up before clearing site data.",
+    "aliases": "المسودات الاستعادة تعطل استرجاع الحفظ التلقائي recovery rollback autosave drafts"
+  },
+  {
+    "url": "audio/",
+    "title": "Save your narration",
+    "description": "Attach a recording, set its level and reopen it on another device.",
+    "text": "Choose Soundtrack. Playback starts at zero and the video ends with the last scene. Listen to both ends. The volume setting affects preview and export.\n\nSave project creates a .ghayl file when supported audio is attached. It includes images and the original recording. Open it in 1.1 or later. The JSON button exports text and images without audio.\n\nPacking supports MP3, M4A, WAV, OGG, Opus, AAC and FLAC up to 96 MiB. Browser playback depends on installed codecs. Try WAV or MP3, or render locally. Keep private recordings out of shared projects.",
+    "aliases": "الصوت تعليق تسجيل .ghayl WAV MP3 volume"
+  },
+  {
+    "url": "media/",
+    "title": "Large projects and images",
+    "description": "Check media limits and reduce memory pressure while editing.",
+    "text": "Use 1–40 scenes of 1–30 whole seconds each, up to 20 minutes. JSON with embedded images is capped at 16 MiB. Break longer projects into chapters.\n\nUse PNG, JPEG or WebP stills up to 2 MiB and 16 megapixels each, with 64 megapixels across all scenes. Resize images before import. A small compressed file can occupy much more memory when displayed.\n\nIdentical pictures share a decoded image and distant thumbnails render on demand. Limits count each placement. Replacing large images may shorten the 32-step undo history. Download a copy before major changes and use local rendering for longer films.",
+    "aliases": "الذاكرة مشاريع كبيرة صور حدود الأداء memory images limits"
+  },
+  {
+    "url": "export/",
+    "title": "Export video and MP4",
+    "description": "Choose between browser recording and a fixed-rate desktop render.",
+    "text": "Choose Export video and keep the tab visible while it records. Check picture and sound, then choose Save video. The browser selects MP4 or WebM. If recording is unavailable, save the project instead.\n\nFor 30 fps output, extract the release ZIP. Install Node.js 22.19 or newer, Chrome, FFmpeg and fonts for your script. Place your project in that folder as lesson.ghayl and open a terminal there.\n\nnpm ci --ignore-scripts\nnode cli.mjs check lesson.ghayl\nnode cli.mjs render lesson.ghayl lesson.mp4\n\nFor silent projects substitute lesson.json. Pick a new output name on every attempt. The renderer refuses to overwrite existing files.",
+    "aliases": "تصدير الفيديو تسجيل MP4 WebM FFmpeg render frame rate"
+  },
+  {
+    "url": "captions/",
+    "title": "SRT subtitles and PNG stills",
+    "description": "Download timed text or a still from the playhead.",
+    "text": "Select Subtitles SRT for scene titles and text in their original language. Open the file in a UTF-8 text editor. Each cue starts when the previous one ends.\n\nFor another language, translate a copy while leaving timestamps intact. SRT export preserves the original wording. Export again after changing timing.\n\nFor a still, seek beyond the transition and choose Frame PNG. The image uses the project dimensions.",
+    "aliases": "الترجمة توقيت نص SRT PNG subtitles captions"
+  },
+  {
+    "url": "offline/",
+    "title": "Work offline and share a player",
+    "description": "Keep an editable copy and build a local player for review.",
+    "text": "Open Ghayl-Frames.html in a modern browser. The ZIP includes this offline handbook at docs/en/index.html. To share a player, install Node.js, build into a new folder and open review/index.html.\n\nnode cli.mjs build lesson.ghayl review\n\nShare the whole review folder including assets. The player contains original media. Drafts and project files are unencrypted. Disable autosave on shared devices and remove drafts after downloading your own copy. Hosted and local pages may use different storage.",
+    "aliases": "دون اتصال خصوصية الأمان ملفات CLI portable player privacy"
+  }
+]

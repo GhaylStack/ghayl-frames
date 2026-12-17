@@ -1,5 +1,11 @@
 # Changes · سجل التغييرات
 
+## 1.2.0
+
+First standalone release. Two committed draft revisions, conflict handling, byte-backed audio, bounded bitmap history, lazy previews and a searchable bilingual handbook. Existing .ghayl and JSON formats are unchanged. Old draft records are read in place in the original browser profile. The new recovery history is intended for 1.2 and later. Download a portable copy before downgrading.
+
+أول إصدار في المستودع المستقل. استعادة آخر حفظين وحماية التعديلات المتزامنة وتحسين ذاكرة الصور وحفظ الصوت ودليل قابل للبحث باللغتين. يقرأ ملفات الإصدارات السابقة ومسودات 1.1 في المتصفح نفسه. نزّل نسخة قابلة للنقل قبل الرجوع إلى محرّر أقدم.
+
 ## [1.1.0](https://github.com/GhaylStack/GhaylStack.github.io/releases/tag/frames-v1.1.0)
 
 Visual timeline, scene splitting, wipes, dissolves, volume, portable audio projects and local drafts.

@@ -1,10 +1,12 @@
 <p align="center"><a href="https://ghaylstack.github.io/frames/?lang=en"><img src="branding/cover.svg" width="100%" alt="Ghayl Frames · Turn your script into a video in Arabic or English"></a></p>
 
-<p align="center"><a href="README.ar.md">العربية</a> · <a href="https://ghaylstack.github.io/frames/Ghayl-Frames.html?lang=en"><strong>Open the editor</strong></a> · <a href="https://github.com/GhaylStack/GhaylStack.github.io/releases/download/frames-v1.1.0/Ghayl-Frames-1.1.0.zip">Download ZIP</a> · <a href="docs/en.md">User guide</a> · <a href="https://github.com/GhaylStack/GhaylStack.github.io/releases/tag/frames-v1.1.0">Release 1.1.0</a></p>
+<p align="center"><a href="README.ar.md">العربية</a> · <a href="https://ghaylstack.github.io/frames/Ghayl-Frames.html?lang=en"><strong>Open the editor</strong></a> · <a href="https://github.com/GhaylStack/ghayl-frames/releases/download/v1.2.0/Ghayl-Frames-1.2.0.zip">Download ZIP</a> · <a href="https://ghaylstack.github.io/frames/docs/en/">User guide</a> · <a href="https://github.com/GhaylStack/ghayl-frames/releases/tag/v1.2.0">Release 1.2.0</a></p>
 
 Write a short script, give each scene a duration, add your own pictures and narration, and export a video. Open **Ghayl-Frames.html** from the extracted ZIP to edit offline. The editor needs no account or installation.
 
-## Explore Ghayl Frames 1.1
+## Explore Ghayl Frames 1.2
+
+After an interruption, resume your last draft or open its previous save as a separate copy. For offline search open **docs/en/index.html** from the ZIP.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="branding/editor-en-dark.png">
@@ -21,7 +23,7 @@ Choose the second scene in Launch and preview the wipe. Seek to six seconds and 
 | [Teach a Git command](https://ghaylstack.github.io/frames/Ghayl-Frames.html?lang=en&template=tutorial) | [English](examples/tutorial-en.json) · [العربية](examples/tutorial-ar.json) | 16∶9 · 18 s |
 | [Tell a story from Oman](https://ghaylstack.github.io/frames/Ghayl-Frames.html?lang=en&template=story) | [English](examples/story-en.json) · [العربية](examples/story-ar.json) | 9∶16 · 13 s |
 
-[Watch the Arabic example](https://github.com/GhaylStack/GhaylStack.github.io/releases/download/frames-v1.1.0/Ghayl-Frames-AR.mp4) · [Checksums](https://github.com/GhaylStack/GhaylStack.github.io/releases/download/frames-v1.1.0/SHA256SUMS.txt)
+[Watch the Arabic example](https://github.com/GhaylStack/ghayl-frames/releases/download/v1.2.0/Ghayl-Frames-AR.mp4) · [Checksums](https://github.com/GhaylStack/ghayl-frames/releases/download/v1.2.0/SHA256SUMS.txt)
 
 ## Choose an output
 

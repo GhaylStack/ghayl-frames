@@ -9,7 +9,7 @@ permissions:
   contents: read
 concurrency:
   group: ghayl-frames-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   compatibility:
@@ -82,6 +82,8 @@ jobs:
             cd "$RUNNER_TEMP/verify-package/$base"
             test -s LICENSE
             test -s SECURITY.md
+            test -s docs/ar/index.html
+            test -s docs/en/index.html
             test -s docs/ar.md
             test -s docs/en.md
             node build.mjs --check
