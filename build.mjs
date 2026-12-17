@@ -1,4 +1,6 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { handbook } from "./handbook.mjs";
+import { dirname } from "node:path";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 function makePages(read) {
@@ -17,10 +19,11 @@ function makePages(read) {
 
 const path = name => fileURLToPath(new URL(name, import.meta.url));
 const read = name => readFileSync(path(name), "utf8").replace(/\r\n/g, "\n");
-for (const [name, html] of Object.entries(makePages(read))) {
+for (const [name, html] of Object.entries({ ...makePages(read), ...handbook(read) })) {
   if (process.argv.includes("--check")) {
     if (read(name) !== html) throw Error("Rebuild " + name + " with node build.mjs");
   } else {
+    mkdirSync(dirname(path(name)), { recursive:true });
     writeFileSync(path(name), html);
   }
 }

@@ -1,13 +1,15 @@
-## غيل فريمز 1.1.0
+## غيل فريمز 1.2.0
 
-[افتح المحرّر](https://ghaylstack.github.io/frames/Ghayl-Frames.html?lang=ar) · [دليل الاستخدام](https://github.com/GhaylStack/GhaylStack.github.io/blob/main/frames/docs/ar.md)
+[افتح المحرّر](https://ghaylstack.github.io/frames/Ghayl-Frames.html?lang=ar) · [دليل عربي قابل للبحث](https://ghaylstack.github.io/frames/docs/ar/)
 
-اسحب المشاهد، وقسّمها عند ثانية كاملة، وعاين المسح أو التلاشي. استعد المسودات المحلية مع الصوت، واضبط مستواه قبل التصدير. يفتح الإصدار ملفات JSON السابقة، ويضيف صيغة ‎.ghayl للمشاريع التي تحتوي على صوت مدعوم. نزّل نسخة من مسوداتك قبل مسح بيانات المتصفح.
+بعد انقطاع العمل اختر «استعادة آخر مسودة». للرجوع خطوة افتح الحفظ السابق كنسخة مستقلة. ينتظر المحرّر اكتمال حفظ النص والصوت معًا ويحتفظ بتعديلات التبويبات المتعارضة في نسختين. يتأخر رسم الصور المصغّرة البعيدة وتُفك الصورة المتكررة مرة واحدة.
 
-## Ghayl Frames 1.1.0
+المستودع الجديد مستقل. بقي عنوان المحرّر كما هو، وتظل ملفات JSON و‎.ghayl القديمة مدعومة. استعمل ملف التعريف نفسه للعثور على المسودات. نزّل نسخة قبل تنظيف بيانات المتصفح. عند تعذّر التسجيل استخدم دليل إنتاج MP4 محليًا.
 
-[Open the editor](https://ghaylstack.github.io/frames/Ghayl-Frames.html?lang=en) · [Guide](https://github.com/GhaylStack/GhaylStack.github.io/blob/main/frames/docs/en.md)
+## Ghayl Frames 1.2.0
 
-Drag or split scenes, preview wipes and dissolves, adjust volume and resume local drafts. Use the light or dark interface in English or Arabic. Existing JSON files still open. New .ghayl files include supported audio and require 1.1 or later. Download a copy before clearing browser data.
+[Open the editor](https://ghaylstack.github.io/frames/Ghayl-Frames.html?lang=en) · [Search the handbook](https://ghaylstack.github.io/frames/docs/en/)
 
-Open **Ghayl-Frames.html** offline. The ZIP contains source, examples, tests and CLI tools. The Arabic MP4 demonstrates both transitions in 13 seconds without sound. Browser recording depends on codec support and retries empty output in WebM. For 30 fps MP4, use the local renderer with Node.js, Playwright Core, Chrome and FFmpeg.
+Resume the last committed draft, open its previous save as a copy, and preserve conflicting tab edits. The editor stores recording bytes with the draft, reuses decoded images and draws thumbnails on demand. The editor URL and existing file formats are unchanged.
+
+Download **Ghayl-Frames.html** for the standalone editor or **Ghayl-Frames-1.2.0.zip** for source, offline handbooks, MIT terms, examples and tools. The Arabic demo is silent. Verify downloaded files against **SHA256SUMS.txt**. Browser recording varies by device. Use the CLI for a fixed frame rate. [Compatibility and storage limits](https://github.com/GhaylStack/ghayl-frames/blob/v1.2.0/KNOWN-LIMITATIONS.md).

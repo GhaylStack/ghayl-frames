@@ -15,6 +15,13 @@
     open: ["Open", "فتح"],
     save: ["Save project", "حفظ المشروع"],
     json: ["Download JSON without audio", "تنزيل JSON بدون الصوت"],
+    help: ["Help & search", "الدليل والبحث"],
+    onlineHelp: ["Online guide", "الدليل عبر الإنترنت"],
+    renderGuide: ["Export MP4 locally", "دليل تصدير MP4 محليًا"],
+    resumeHint: ["A local draft is available on this device.", "توجد مسودة محفوظة على هذا الجهاز."],
+    resume: ["Resume last draft", "استعادة آخر مسودة"],
+    previous: ["Open previous as a copy", "فتح الحفظ السابق كنسخة"],
+    conflict: ["Another tab changed the draft. Saved a separate copy.", "تغيّرت المسودة في تبويب آخر. حفظنا نسخة منفصلة."],
     library: ["Drafts", "المسودات"],
     appearance: ["Toggle light or dark mode", "تبديل المظهر الفاتح والداكن"],
     volume: ["Volume", "الصوت"],
@@ -153,10 +160,11 @@
     $("draftState").classList.toggle("warning", key === "noStore");
   }
   function queueDraft() {
+    $("recovery").hidden = true;
     if (!$("auto").checked) return;
     clearTimeout(saveTimer);
     setStatus("waiting");
-    saveTimer = setTimeout(flushDraft, 450);
+    saveTimer = setTimeout(flushDraft, 350);
   }
   function flushDraft() {
     if (!saveTimer) return writes;
@@ -164,10 +172,22 @@
     saveTimer = null;
     const entry = draft;
     const data = { project, audio: soundtrack, cursor };
+    // Coalesce delayed edits when a large write is still in flight.
+    const revision = entry.revision = (entry.revision || 0) + 1;
     writes = writes.then(async () => {
+      if (revision !== entry.revision) return;
       entry.id ??= crypto.randomUUID();
       data.updateAudio = data.audio !== entry.audio;
-      await library.change(entry.id, entry.version, data);
+      try {
+        await library.change(entry.id, entry.version, data);
+      } catch (error) {
+        if (error.name !== "VersionError") throw error;
+        // Preserve both copies when two tabs edit one draft.
+        entry.id = crypto.randomUUID();
+        entry.version = 0;
+        await library.change(entry.id, 0, { ...data, updateAudio: true });
+        notify(t("conflict"));
+      }
       entry.audio = data.audio;
       entry.version++;
       if (draft === entry && !saveTimer && project === data.project && soundtrack === data.audio)
@@ -189,7 +209,31 @@
     setStatus("ready");
     if (dirty()) queueDraft();
   });
+  let suggested;
+  if ($("auto").checked) library.list().then(items => {
+    if (!items.length || dirty() || draft.id || !$("auto").checked) return;
+    suggested = items[0].id;
+    $("recovery").hidden = false;
+  }).catch(() => setStatus("noStore"));
+  click("dismiss", () => { $("recovery").hidden = true; });
+  click("resume", () => recover(suggested));
+  async function recover(id, previous = false) {
+    if (!discardAllowed()) return;
+    $("loading").showModal();
+    try {
+      const { project: p, info, audio } = await library.read(id, previous);
+      const next = checked(p);
+      const decoded = await core.loadImages(next);
+      replace(next, decoded, false, audio, previous ? null : info);
+      if (previous) paint(info.cursor);
+      $("projects").close();
+    } catch {
+      if ($("projects").open) $("draftError").textContent = t("failed");
+      else notify(t("failed"));
+    } finally { $("loading").close(); }
+  }
   async function showDrafts() {
+    $("recovery").hidden = true;
     pause();
     if (!$("projects").open) $("projects").showModal();
     const list = $("draftList");
@@ -212,17 +256,14 @@
         remove.textContent = t("deleteDraft");
         row.append(open, remove);
         list.append(row);
-        open.onclick = async () => {
-          if (!discardAllowed()) return;
-          $("loading").showModal();
-          try {
-            const { project: p, info, audio } = await library.read(item.id);
-            const next = checked(p);
-            replace(next, await core.loadImages(next), false, audio, info);
-            $("projects").close();
-          } catch { $("draftError").textContent = t("failed"); }
-          finally { $("loading").close(); }
-        };
+        open.onclick = () => recover(item.id);
+        if (item.previous) {
+          const previous = document.createElement("button");
+          previous.className = "previous";
+          previous.textContent = t("previous");
+          previous.onclick = () => recover(item.id, true);
+          row.insertBefore(previous, remove);
+        }
         remove.onclick = async () => {
           if (!confirm(t("confirmDelete"))) return;
           try {
@@ -262,6 +303,11 @@
       label(node, t(node.dataset.label));
     });
     setStatus(draftStatus);
+    for (const [id, path] of [["guide", ""], ["renderGuide", "export/"]]) {
+      const base = "docs/" + ui + "/" + path + "index.html";
+      $(id).href = location.protocol === "file:" ? "https://ghaylstack.github.io/frames/" + base : base;
+    }
+    if (location.protocol === "file:") $("guide").textContent = t("onlineHelp");
     $("lang").lang = ui === "ar" ? "en" : "ar";
     $("play").setAttribute("aria-keyshortcuts", "Space");
   }
@@ -304,6 +350,17 @@
     updateButtons();
   }
 
+  // Avoid drawing every offscreen scene when switching themes or reordering.
+  const visibleCards = new WeakSet();
+  const observer = typeof IntersectionObserver === "function" && new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) {
+      if (!target.isConnected) continue;
+      if (isIntersecting) {
+        visibleCards.add(target);
+        if (target.dataset.pending) updateCard(Number(target.dataset.index));
+      } else visibleCards.delete(target);
+    }
+  }, { root: $("timeline"), rootMargin: "0px 160px" });
   function updateCard(index) {
     const button = $("timeline").children[index];
     const scene = project.scenes[index];
@@ -311,6 +368,11 @@
     button.children[1].textContent = scene.seconds + " " + t("sec");
     button.children[2].textContent = scene.title;
     button.title = scene.title;
+    if (observer && !visibleCards.has(button)) {
+      button.dataset.pending = "yes";
+      return;
+    }
+    delete button.dataset.pending;
     const thumb = button.querySelector("canvas");
     const [w, h] = core.size(project);
     thumb.width = Math.round(w * 144 / h);
@@ -319,6 +381,7 @@
   }
 
   function cards() {
+    if (observer) observer.disconnect();
     $("timeline").replaceChildren();
     $("count").textContent = project.scenes.length;
     project.scenes.forEach((_, index) => {
@@ -353,6 +416,7 @@
       button.querySelector("canvas").setAttribute("aria-hidden", "true");
       button.lastChild.hidden = true;
       $("timeline").append(button);
+      if (observer) observer.observe(button);
       updateCard(index);
       button.addEventListener("click", () => navigate(scenePosition(index)));
     });
@@ -473,10 +537,24 @@
   // A run of keystrokes in one field forms a single undo step.
   const snapshot = () => ({ project, images, cursor });
 
-  function checked(candidate) {
-    const p = core.validate(candidate);
-    if (new Blob([JSON.stringify(p)]).size > fileLimit) throw Error(t("size"));
-    return p;
+  const checked = core.createValidator();
+
+  // Retain at most 16 MP of old bitmaps beyond the current scene set.
+  // A single oversized deletion must not pin every intervening revision.
+  function trimHistory(current) {
+    const seen = new Set(current);
+    let extraPixels = 0;
+    for (let i = history.length - 1; i >= 0; i--) {
+      for (const image of history[i].images) {
+        if (!image || seen.has(image)) continue;
+        seen.add(image);
+        extraPixels += image.naturalWidth * image.naturalHeight;
+      }
+      if (extraPixels > 16000000 || history.length - i > 32) {
+        history.splice(0, i + 1);
+        break;
+      }
+    }
   }
 
   function apply(candidate, nextImages, at, field = null) {
@@ -486,7 +564,7 @@
       throw Error("Image total exceeds 64 MP · مجموع الصور يتجاوز ٦٤ ميغابكسل");
     if (!field || editing !== field) {
       history.push(snapshot());
-      if (history.length > 32) history.shift();
+      trimHistory(nextImages);
     }
     future.length = 0;
     editing = field;
@@ -645,6 +723,7 @@
 
   function replace(next, nextImages, isSaved, sound = null, info = null) {
     flushDraft();
+    $("recovery").hidden = true;
     draft = info ? { id: info.id, version: info.version, audio: sound } : { version: 0 };
     savedSound = sound;
     attach(sound, false);
@@ -727,7 +806,10 @@
     });
     const next = checked(patchScene({ image }));
     const nextImages = images.slice();
-    const [decoded] = await core.loadImages({ ...next, scenes: [next.scenes[active]] });
+    const duplicate = project.scenes.findIndex(scene => scene.image === image);
+    const [decoded] = duplicate < 0
+      ? await core.loadImages({ ...next, scenes: [next.scenes[active]] })
+      : [images[duplicate]];
     if (!decoded) throw Error(t("badImage"));
     nextImages[active] = decoded;
     apply(next, nextImages, cursor);
@@ -770,6 +852,7 @@
   const videoLink = $("videoLink");
   click("export", async () => {
     pause();
+    $("exportFallback").hidden = true;
     $("exportMessage").textContent = t("recording");
     $("progress").value = 0;
     $("cancelExport").hidden = $("progress").hidden = false;
@@ -789,6 +872,7 @@
       result.hidden = videoLink.hidden = false;
       videoLink.focus();
     } catch (error) {
+      $("exportFallback").hidden = false;
       $("exportMessage").textContent = error.message || t("failed");
     } finally {
       controller = null;
@@ -798,6 +882,7 @@
       else if (videoLink.hidden) $("closeExport").focus();
     }
   });
+  click("saveFallback", () => $("save").click());
   click("cancelExport", () => controller?.abort());
   click("closeExport", () => render.close());
   render.addEventListener("cancel", (event) => {

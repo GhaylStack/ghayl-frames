@@ -105,3 +105,42 @@ test("portable file round trip, byte limits, CLI extraction and audio override",
   call("build",join(dir,"new"),"--audio",join(dir,"new.mp3"));
   assert.equal(readFileSync(join(dir,"new","assets","audio.mp3"),"utf8"),"alternate");
 });
+
+test("large projects retain strict byte and image limits during incremental edits", () => {
+  const run = C.createValidator();
+  const sample = C.sample();
+  const image = "data:image/png;base64,iVBORw0KGgoA" + "AAAA".repeat(699045);
+  const scene = { ...sample.scenes[0], image };
+  const project = { ...sample, scenes: Array(5).fill(scene) };
+  assert.equal(run(project).scenes.length, 5);
+  const invalid = { ...scene, image: image.slice(0,-1) + "!" };
+  assert.throws(() => run({ ...sample, scenes:[invalid] }));
+  assert.throws(() => run({ ...sample, scenes:Array(7).fill(scene) }));
+  const pad = { ...scene, body: "م".repeat(380) };
+  assert.throws(() => run({ ...sample, scenes:Array(6).fill(pad) }));
+  assert.equal(run(project).scenes[0].image, image);
+});
+
+test("40 scenes and exact end times across a 20-minute project", () => {
+  const p = C.sample("ar");
+  p.scenes = Array.from({ length:40 }, (_, i) => ({ ...p.scenes[i%3], seconds:30 }));
+  const q = C.validate(p);
+  assert.equal(C.duration(q), 1200);
+  assert.equal(C.locate(q, 1199.99).index, 39);
+  assert.match(C.srt(q), /00:19:30,000 --> 00:20:00,000/);
+});
+
+test("offline guides and search indexes cover the same bilingual topics", () => {
+  const read = file => readFileSync(new URL("../docs/" + file,import.meta.url),"utf8");
+  const catalogs = ["ar","en"].map(lang => {
+    const rows = JSON.parse(read("search-" + lang + ".json"));
+    assert.ok(rows.length >= 8);
+    for (const row of rows) {
+      assert.match(row.url,/^[a-z0-9-]+\/$/);
+      assert.ok(read(lang + "/" + row.url + "index.html").includes(row.title));
+      assert.ok(read(lang + "/index.html").includes(row.url + "index.html"));
+    }
+    return rows.map(row => row.url);
+  });
+  assert.deepEqual(catalogs[0],catalogs[1]);
+});
