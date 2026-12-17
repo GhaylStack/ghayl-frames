@@ -59,7 +59,7 @@ export function handbook(read) {
         '<a class="switch" href="' + up + '../' + other + '/' + (item?.url || "") + 'index.html" lang="' + other + '">' + t("العربية","English") + '</a>' +
         '<a class="edit" href="' + up + '../../Ghayl-Frames.html?lang=' + lang + '">' + t("Open editor","افتح المحرّر") + '</a></header>' +
         '<main><nav>' + (item ? '<a href="../index.html">' + title + '</a>' : t("User guide","دليل الاستخدام")) +
-        ' · <bdi>1.2.0</bdi></nav><h1>' + escape(name) + '</h1>' + body + '</main>' +
+        ' · <bdi>1.3.0</bdi></nav><h1>' + escape(name) + '</h1>' + body + '</main>' +
         '<footer><a href="https://ghaylstack.github.io/library/' + lang + '/?product=frames">' + t("All handbooks","مكتبة الأدلة") +
         '</a><a href="https://github.com/GhaylStack/ghayl-frames/issues/new/choose">' + t("Get support","الدعم") + '</a></footer></body></html>\n';
     }
@@ -68,7 +68,7 @@ export function handbook(read) {
       '<div role="search"><input type="search" aria-label="' + prompt + '" placeholder="' + prompt + '"><kbd dir="ltr">Ctrl K</kbd></div>' +
       '<p id="none" role="status" hidden>' + t("Try a shorter search.","جرّب كلمة أقصر.") + '</p>' +
       '<section>' + rows.map((item,i) => '<article data-keywords="' + escape(item.aliases + " " + item.text.replaceAll("\n"," ")) +
-        '"><a href="' + item.url + 'index.html"><small dir="ltr">0' + (i+1) + '</small><h2>' + escape(item.title) +
+        '"><a href="' + item.url + 'index.html"><small dir="ltr">' + String(i+1).padStart(2,"0") + '</small><h2>' + escape(item.title) +
         '</h2><p>' + escape(item.description) + '</p></a></article>').join("\n") + '</section><script>(' + search.toString() + ')()</script>');
     rows.forEach((item,i) => {
       const lines = (ar ? topics[i][2] : topics[i][3]).slice(2);

@@ -38,12 +38,13 @@
       <div class="screen">
         <canvas id="preview" data-label="preview" role="img"></canvas>
       </div>
+      <div id="position"></div>
       <div class="transport" dir="ltr">
         <button id="restart" class="icon ghost" data-label="restart"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5v14m14 0L8 12l11-7Z"/></svg></button>
         <button id="play" data-label="play" class="icon" aria-keyshortcuts="Space">
           <svg id="playMark" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4v16l13-8Z"/></svg><svg id="pauseMark" hidden aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>
         </button>
-        <input type="range" id="scrub" data-label="scrub" min="0" value="0" step="0.01">
+        <input type="range" id="scrub" data-label="scrub" min="0" value="0" step="any">
         <span id="time"></span>
       </div>
     </section>
@@ -62,6 +63,7 @@
       <div id="timeline" role="group" data-label="timeline"></div>
       <div class="info"><small data-t="timelineHint"></small><button id="draftState" class="ghost" data-label="library"></button></div>
     </section>
+    <section id="layers"></section>
   </div>
 
   <aside>
@@ -76,12 +78,13 @@
       <div class="fields">
         <div class="pair">
           <label><span data-t="style"></span><select id="style"><option data-t="title" value="title"></option><option data-t="steps" value="steps"></option><option data-t="quote" value="quote"></option><option data-t="code" value="code"></option></select></label>
-          <label><span data-t="seconds"></span><input type="number" id="seconds" min="1" max="30" step="1" required></label>
+          <label><span data-t="seconds"></span><input type="number" id="seconds" min="0.033" max="30" step="any" required></label>
         </div>
         <div class="pair">
-          <label><span data-t="transition"></span><select id="transition"><option data-t="cut" value="cut"></option><option data-t="dissolve" value="dissolve"></option><option data-t="wipe" value="wipe"></option></select></label>
+          <label><span data-t="transition"></span><select id="transition"><option data-t="cut" value="cut"></option><option data-t="dissolve" value="dissolve"></option><option data-t="wipe" value="wipe"></option><option data-t="slide" value="slide"></option><option data-t="rise" value="rise"></option><option data-t="iris" value="iris"></option><option data-t="zoom" value="zoom"></option></select></label>
           <button id="tryTransition" class="secondary" data-t="tryTransition"></button>
         </div>
+        <details id="typeOptions"></details>
         <label><span data-t="title"></span><input id="title" maxlength="100" dir="auto" required></label>
         <label><span data-t="body"></span><textarea id="body" dir="auto" rows="4" maxlength="380"></textarea></label>
         <div class="group">
@@ -94,6 +97,7 @@
     <section>
       <div class="row"><h2 data-t="project"></h2></div>
       <div class="fields">
+        <div id="encode"></div>
         <label><span data-t="format"></span><select id="format"><option data-t="wide" value="wide"></option><option data-t="vertical" value="vertical"></option><option data-t="square" value="square"></option></select></label>
         <div class="pair">
           <label><span data-t="theme"></span><select id="theme"><option data-t="lagoon" value="lagoon"></option><option data-t="dusk" value="dusk"></option><option data-t="paper" value="paper"></option></select></label>
@@ -112,11 +116,19 @@
       </label>
       <button id="clearAudio" class="ghost icon" data-label="clearAudio"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
     </section>
+    <section id="subs"></section>
   </aside>
 </main>
 <footer><a id="guide" target="_blank" rel="noopener noreferrer" data-t="help"></a><span data-t="local"></span><span data-t="keys"></span></footer>
 <div id="status" role="status" aria-live="polite"></div>
 
+<input id="firstVideoFile" type="file" hidden accept=".mp4,.mov,.webm,.m4v">
+<input id="videoFile" type="file" hidden accept=".mp4,.mov,.m4v,.webm">
+<input id="musicFile" type="file" hidden accept="audio/*">
+<input id="voiceFile" type="file" hidden accept="audio/*">
+<input id="sfxFile" type="file" hidden accept="audio/*">
+<input id="subtitleFile" type="file" hidden accept=".srt">
+<input id="templateFile" type="file" hidden accept=".json">
 <input id="projectFile" type="file" accept="application/json,.json,.ghayl" hidden>
 <input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
 <input id="audioFile" type="file" accept="audio/*" hidden>
@@ -144,7 +156,9 @@
       <button id="launch" data-t="launch"></button>
       <button id="tutorial" data-t="tutorial"></button>
       <button id="story" data-t="story"></button>
+<button id="reel" data-t="reel"></button><button id="invite" data-t="invite"></button><button id="briefing" data-t="briefing"></button>
     </div>
+    <div id="templateTools"></div>
     <label><span data-t="script"></span><textarea rows="7" id="scriptText" dir="auto" maxlength="20000" aria-describedby="scriptHint"></textarea></label>
     <small id="scriptHint" data-t="scriptHint"></small>
     <button id="fromText" class="primary" data-t="fromText"></button>

@@ -13,7 +13,7 @@ const usage = [
   "Ghayl Frames  •  غيل فريمز",
   "node cli.mjs <command>",
   "",
-  "  init   demo.json [--lang ar|en] [--template launch|tutorial|story]",
+  "  init   demo.json [--lang ar|en] [--template launch|tutorial|story|reel|invite|briefing]",
   "  import brief.txt demo.json [--lang ar|en]",
   "  check  demo.json",
   "  srt    demo.json captions.srt",
@@ -72,6 +72,7 @@ async function startPlayer() {
   const status = byId("status");
   const core = globalThis.GhaylCore;
   const total = core.duration(project);
+  const media=globalThis.GhaylMedia.create(()=>{if(!playing) paint(t);},unavailable);
   const images = [];
   let t = 0;
   let origin = 0;
@@ -88,7 +89,8 @@ async function startPlayer() {
 
   function paint(seconds) {
     t = Math.max(0, Math.min(total, seconds));
-    globalThis.GhaylDraw(ctx, project, Math.min(t, total - 0.001), images);
+    media.sync(Math.min(t,total-.00001),playing);
+    globalThis.GhaylDraw(ctx,project,Math.min(t,total-.00001),images,media);
     slider.value = String(t);
     byId("time").textContent = clock(t) + " / " + clock(total);
     const scene = core.locate(project, Math.min(t, total - 0.001)).scene;
@@ -118,6 +120,7 @@ async function startPlayer() {
 
   function pause() {
     playing = false;
+    media.pause();
     cancelAnimationFrame(nextFrame);
     audio?.pause();
     button.textContent = ar ? "تشغيل" : "Play";
@@ -132,6 +135,8 @@ async function startPlayer() {
   }
 
   try {
+    media.set(project);
+    await media.loaded();
     for (const scene of project.scenes) {
       if (!scene.image) {
         images.push(null);
@@ -219,18 +224,19 @@ output { font-variant-numeric:tabular-nums; white-space:nowrap; font-size:.9rem 
 <script id="story" type="application/json">${data}</script>
 <script src="assets/core.js"></script>
 <script src="assets/draw.js"></script>
+<script src="assets/media.js"></script>
 <script>(${startPlayer.toString()})();</script>
 </body>
 </html>
 `;
 }
 
-function build(project, dir, audio) {
+async function build(project, dir, audio) {
   const assets = join(dir, "assets");
   mkdirSync(dir);
   mkdirSync(assets);
   const copy = (src, filename) => copyFileSync(src, join(assets, filename), constants.COPYFILE_EXCL);
-  for (const name of ["core.js", "draw.js"]) copy(new URL("./" + name, import.meta.url), name);
+  for (const name of ["core.js", "draw.js", "media.js"]) copy(new URL("./" + name, import.meta.url), name);
   const audioName = audio && "audio" + extname(audio).toLowerCase();
   if (audio) copy(audio, audioName);
   const scenes = project.scenes.map((scene, index) => {
@@ -242,7 +248,13 @@ function build(project, dir, audio) {
     writeFileSync(join(assets, filename), bytes, { flag: "wx" });
     return { ...scene, image: "assets/" + filename };
   });
-  save(join(dir, "index.html"), playerPage({ ...project, scenes }, audioName));
+  const data=core.metadata(project);
+  for(const [i,v] of (project.tracks||[]).entries()) if(v.file) {
+    const name="track-"+i+extname(v.file.name).toLowerCase();
+    writeFileSync(join(assets,name),Buffer.from(await v.file.arrayBuffer()),{flag:"wx"});
+    data.tracks[i].asset="assets/"+name;
+  }
+  save(join(dir, "index.html"), playerPage({ ...data, scenes }, audioName));
 }
 
 async function render(project, output, audio) {
@@ -280,7 +292,7 @@ async function main([command, ...args]) {
   const lang = values.lang ?? "ar";
   const template = values.template ?? "launch";
   if (!["ar", "en"].includes(lang)) throw new Error("Use --lang ar or --lang en.");
-  if (!["launch", "tutorial", "story"].includes(template)) throw new Error("Unknown template.");
+  if (!core.templates.includes(template)) throw new Error("Unknown template.");
   const [input, output] = positionals;
   if (command === "init") {
     saveProject(input, core.sample(lang, template));

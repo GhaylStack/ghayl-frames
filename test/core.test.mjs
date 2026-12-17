@@ -30,7 +30,7 @@ test("reject invalid formats, HTML images, bad durations and very long input", (
   for (const change of [{format:"toString"},{theme:"__proto__"},{version:0},{scenes:[]},
     {scenes:Array(41).fill(p.scenes[0])}]) assert.throws(() => C.validate({...p,...change}));
   for (const change of [{image:"https://example.org/x"},{image:"data:image/svg+xml;base64,PHN2Zz4="},
-    {seconds:0},{seconds:2.1},{seconds:"3"},{seconds:31},{title:" "},{body:"a".repeat(381)}])
+    {seconds:0},{seconds:0.001},{seconds:"3"},{seconds:31},{title:" "},{body:"a".repeat(381)}])
     assert.throws(() => C.validate({...p,scenes:[{...p.scenes[0],...change}]}));
   assert.throws(() => C.fromText(""));
   assert.throws(() => C.fromText("a\n\n".repeat(41)));
@@ -143,4 +143,40 @@ test("offline guides and search indexes cover the same bilingual topics", () => 
     return rows.map(row => row.url);
   });
   assert.deepEqual(catalogs[0],catalogs[1]);
+});
+
+test("Fractional scenes, custom transitions and precise caption timestamps",()=>{
+  const p=C.sample("en");
+  p.scenes[0].seconds=2.1;
+  p.scenes[1].seconds=1/30;
+  p.scenes[1].transition="iris";
+  p.scenes[1].fade=17;
+  const q=C.validate(p);
+  assert.equal(C.locate(q,64/30).index,2);
+  assert.match(C.srt(q),/00:00:02,100 --> 00:00:02,133/);
+  q.captions=C.parseSrt("1\r\n00:00:00,011 --> 00:00:02,338\r\nأهلا\nworld");
+  assert.deepEqual(C.parseSrt(C.srt(q)),q.captions);
+  assert.throws(()=>C.parseSrt("1\n00:00:02,000 --> 00:00:01,000\nNo"));
+  assert.throws(()=>C.validate({...p,captions:[...q.captions,...q.captions]}));
+  assert.deepEqual(C.size({...q,format:"vertical",resolution:"2160"}),[2160,3840]);
+  for(const kind of C.templates) for(const lang of ["ar","en"]) assert.ok(C.sample(lang,kind).scenes.length>=2);
+});
+
+test("Track timing, interpolation, media container bounds and video bytes",async()=>{
+  const video=new File([new Uint8Array([17,22,39])],"demo.mp4",{type:"video/mp4"});
+  const audio=new File(["hello"],"test.wav",{type:"audio/wav"});
+  const clip={kind:"video",file:video,frames:60,length:40,start:10,offset:20,x:20,keys:[{at:20,x:100,curve:"in"}]};
+  const p=C.validate({...C.sample("ar"),tracks:[clip,{kind:"music",length:12,frames:30,start:8,file:audio}]});
+  assert.equal(C.pose(p.tracks[0],10).x,40);
+  assert.equal(C.pose(p.tracks[0],20).x,100);
+  for(const invalid of [{offset:21},{start:-1},{length:0},{file:{}},{volume:150},{keys:[{at:2},{at:2}]}])
+    assert.throws(()=>C.validate({...p,tracks:[{...clip,...invalid}]}));
+  const P=globalThis.GhaylPortable;
+  const bin=P.pack(p,audio);
+  const restored=await P.open(bin);
+  assert.deepEqual(await restored.project.tracks[0].file.arrayBuffer(),await video.arrayBuffer());
+  assert.equal(await restored.audio.text(),"hello");
+  assert.equal(await restored.project.tracks[1].file.text(),"hello");
+  await assert.rejects(P.open(bin.slice(0,-1)));
+  await assert.rejects(P.open(new Blob([bin,"extra"])));
 });

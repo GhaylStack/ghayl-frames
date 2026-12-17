@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 
 function makePages(read) {
   const script = name => '<script>\n' + read(name + '.js') + '\n</script>';
-  const engine = script('core') + '\n' + script('draw');
+  const engine = script('core') + '\n' + script('draw') + '\n' + script('media');
   const head = '<!doctype html>\n<html lang="en"><head>\n<meta charset="utf-8">\n' +
     '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
     '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob:; media-src data: blob:; script-src \'unsafe-inline\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">\n' +
@@ -13,7 +13,7 @@ function makePages(read) {
     '<title>Ghayl Frames · غيل فريمز</title>\n<style>\n' + read('editor.css') + '\n</style></head>\n<body>\n';
   return {
     'index.html': read('tour.html').replace('<!--FRAMES_ENGINE-->', () => engine),
-    'Ghayl-Frames.html': head + read('editor.html') + '\n' + engine + '\n' + script('portable') + '\n' + script('drafts') + '\n' + script('export') + '\n' + script('editor') + '\n</body></html>\n'
+    'Ghayl-Frames.html': head + read('editor.html') + '\n' + engine + '\n' + script('portable') + '\n' + script('drafts') + '\n' + script('export') + '\n' + script('studio') + '\n' + script('editor') + '\n</body></html>\n'
   };
 }
 

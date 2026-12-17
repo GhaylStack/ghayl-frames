@@ -31,19 +31,19 @@ A blank line separates scenes. The first line supplies the title. The remainder 
 - Use **Steps** for one instruction per line and **Code** for a command. **Title** and **Quote** emphasize a short thought.
 - Choose the project language for the layout direction. Switching the interface language leaves the content alone. Choose wide for a tutorial, vertical for a short or square for a feed.
 - Attach a still PNG, JPEG or WebP to any scene. The whole image fits in the reserved area. An optional soundtrack starts at zero and ends at or before the final frame. Use the volume slider to set the level for preview and export.
-- Space plays or pauses. The arrows move by a second. Ctrl or ⌘ with S saves a project, Z undoes a change. Download a copy before leaving the page.
+- Space plays or pauses. The arrows move by a frame or by a second with Shift. Ctrl or ⌘ with S saves a project, Z undoes a change. Download a copy before leaving the page.
 
 ### Split a scene and preview a transition
 
 1. In Launch, choose scene two and **Preview transition**. Change **Entrance** from Wipe to Dissolve. Each uses the first half second of the scene.
 2. Seek to six seconds. Select the scissors to split the scene into two and three seconds. Edit the copied text and image separately. The soundtrack stays in place.
-3. Drag a thumbnail onto another or use the order arrows on a phone. Undo reverses the move. Splitting rounds to the nearest second and requires one second on each side and fewer than 40 scenes.
+3. Drag a thumbnail onto another or use the order arrows on a phone. Undo reverses the move. Splitting rounds to the nearest frame and requires one frame on each side and fewer than 40 scenes.
 
 ### Keep a copy
 
 **Drafts** stores edits and audio automatically in this browser when storage is available. Open a draft to keep updating it. Editing an imported file starts a new draft. Use the library to disable autosave or delete a draft. Clearing browser data or leaving private browsing can remove drafts. Download your project first and delete private drafts on shared devices.
 
-**Save project** includes a single MP3, M4A, WAV, OGG, Opus, AAC or FLAC file up to 96 MiB. Keep other audio separately. Use **Open** in 1.1 or later to read .ghayl files. The CLI accepts these in place of JSON. The --audio option overrides embedded audio for that output.
+**Save project** includes narration in MP3, M4A, WAV, OGG, Opus, AAC or FLAC file up to 96 MiB. Keep other audio separately. Use **Open** in 1.3 or later to read .ghayl files. The CLI accepts these in place of JSON. The --audio option overrides embedded audio for that output.
 
 | Output | What you get |
 | --- | --- |
@@ -85,6 +85,8 @@ Set GHAYL_CHROME to an absolute Chromium executable path to override Chrome. Bot
 
 ## Limits and troubleshooting
 
-Use 1–40 scenes of 1–30 whole seconds each. Project names, titles and body text allow 80, 100 and 380 UTF-16 code units respectively. Projects can occupy up to 16 MiB. Images allow 2 MiB and 16 megapixels each, up to 64 megapixels in total. The browser recorder accepts audio files up to 96 MiB. Large files can exhaust a phone’s memory.
+Use 1–40 scenes of 1–900 frames at 30 fps each. Project names, titles and body text allow 80, 100 and 380 UTF-16 code units respectively. Projects can occupy up to 16 MiB. Images allow 2 MiB and 16 megapixels each, up to 64 megapixels in total. The browser recorder accepts audio files up to 96 MiB. Large files can exhaust a phone’s memory.
 
 If recording is unavailable, save the project JSON and render on a desktop. Font selection varies across devices. Preview on the rendering machine. See the [file format](format.md) and [English example](../examples/tutorial-en.json) for scripted workflows.
+
+Up to 24 additional tracks share 256 MiB. Use 1.3 or later for multi-track projects. Video and audio decoding require compatible codecs. UHD recording depends on the browser and device. A 20-minute timeline is the editing limit.

@@ -25,11 +25,13 @@
     library: ["Drafts", "المسودات"],
     appearance: ["Toggle light or dark mode", "تبديل المظهر الفاتح والداكن"],
     volume: ["Volume", "الصوت"],
-    split: ["Split at nearest second", "تقسيم عند أقرب ثانية"],
-    timelineHint: ["Drag to reorder · Split at a whole second", "اسحب لترتيب المشاهد · قسّم عند ثانية كاملة"],
+    split: ["Split at nearest frame", "تقسيم عند أقرب إطار"],
+    timelineHint: ["Drag to reorder · Split by frame", "اسحب لترتيب المشاهد · قسّم عند الإطار"],
     transition: ["Entrance", "انتقال الدخول"],
     cut: ["Cut", "قطع مباشر"],
     dissolve: ["Dissolve", "تلاشي"],
+    slide:["Slide","انزلاق"], rise:["Rise","صعود"], iris:["Iris","دائرة"],zoom:["Zoom","تكبير"],
+    reel:["Reel","رحلة قصيرة"],invite:["Invitation","دعوة"],briefing:["Briefing","موجز"],
     wipe: ["Wipe", "مسح"],
     tryTransition: ["Preview transition", "جرّب الانتقال"],
     automatic: ["Autosave on this device", "حفظ تلقائي على هذا الجهاز"],
@@ -42,7 +44,7 @@
     noStore: ["Draft unavailable. Download a copy.", "تعذر حفظ المسودة. نزّل نسخة."],
     deleteDraft: ["Delete draft", "حذف المسودة"],
     confirmDelete: ["Delete this local draft?", "حذف هذه المسودة من الجهاز؟"],
-    bundled: ["Project downloaded with sound.", "تم طلب تنزيل المشروع مع الصوت."],
+    bundled: ["Project saved with media.", "تم طلب تنزيل المشروع مع الوسائط."],
     lang: ["العربية", "English"],
     export: ["Export video", "تصدير الفيديو"],
     preview: ["Preview", "المعاينة"],
@@ -58,7 +60,7 @@
     add: ["Add scene", "إضافة مشهد"],
     copy: ["Duplicate scene", "نسخ المشهد"],
     remove: ["Delete scene", "حذف المشهد"],
-    audio: ["Soundtrack", "ملف صوتي"],
+    audio: ["Narration", "تعليق صوتي"],
     clearAudio: ["Remove audio", "إزالة الصوت"],
     external: ["Keep this audio separately. Save a JSON copy.", "احتفظ بهذا الصوت منفصلًا واحفظ نسخة JSON."],
     audioHint: ["Save project includes sound in a .ghayl file.", "حفظ المشروع يضمّن الصوت في ملف ‎.ghayl"],
@@ -117,7 +119,7 @@
   const canvas = $("preview");
   const context = canvas.getContext("2d");
   const template = params.get("template");
-  let project = core.sample(ui, ["launch", "tutorial", "story"].includes(template) ? template : "launch");
+  let project = core.sample(ui, core.templates.includes(template) ? template : "launch");
   let saved = project;
   let savedSound = null;
   const dirty = () => project !== saved || soundtrack !== savedSound;
@@ -177,7 +179,9 @@
     writes = writes.then(async () => {
       if (revision !== entry.revision) return;
       entry.id ??= crypto.randomUUID();
-      data.updateAudio = data.audio !== entry.audio;
+      const files=(data.project.tracks||[]).map(t=>t.file).filter(Boolean);
+      data.updateAudio = data.audio !== entry.audio || files.length !== (entry.files?.length||0)
+        || files.some((file,i)=>file!==entry.files[i]);
       try {
         await library.change(entry.id, entry.version, data);
       } catch (error) {
@@ -188,6 +192,7 @@
         await library.change(entry.id, 0, { ...data, updateAudio: true });
         notify(t("conflict"));
       }
+      entry.files = files;
       entry.audio = data.audio;
       entry.version++;
       if (draft === entry && !saveTimer && project === data.project && soundtrack === data.audio)
@@ -302,6 +307,7 @@
     document.querySelectorAll("[data-label]").forEach((node) => {
       label(node, t(node.dataset.label));
     });
+    studio.mount();
     setStatus(draftStatus);
     for (const [id, path] of [["guide", ""], ["renderGuide", "export/"]]) {
       const base = "docs/" + ui + "/" + path + "index.html";
@@ -330,6 +336,7 @@
     $("later").disabled = active >= count - 1;
     $("remove").disabled = count === 1;
     $("copy").disabled = $("add").disabled = count >= 40;
+    $("json").hidden=!!project.tracks?.some(t=>t.file);
     $("clearImage").hidden = !project.scenes[active].image;
     $("transition").disabled = $("tryTransition").disabled = active === 0;
     $("clearAudio").hidden = $("audioLevel").hidden = !soundtrack;
@@ -342,6 +349,7 @@
 
   function populateScene() {
     const scene = project.scenes[active];
+    studio.scene();
     $("sceneNo").textContent = String(active + 1).padStart(2, "0");
     for (const field of ["title", "body", "style", "seconds"]) {
       $(field).value = scene[field];
@@ -424,11 +432,11 @@
 
   function scenePosition(index, p = project) {
     const mode = p.scenes[index].transition;
-    return startOf(index, p) + (index && mode && mode !== "cut" ? 0.5 : 0);
+    return startOf(index, p) + (index && mode && mode !== "cut" ? Math.min((p.scenes[index].fade??15)/30,p.scenes[index].seconds-1/30) : 0);
   }
 
   function startOf(index, p = project) {
-    return p.scenes.slice(0, index).reduce((sum, scene) => sum + scene.seconds, 0);
+    return core.snap(p.scenes.slice(0, index).reduce((sum, scene) => sum + scene.seconds, 0));
   }
 
   function paint(seconds) {
@@ -455,15 +463,19 @@
       populateScene();
     }
     card.lastChild.style.transform = "scaleX(" + (local / scene.seconds) + ")";
-    const splitAt = Math.round(local);
+    const splitAt = core.snap(local);
     $("split").disabled = splitAt <= 0 || splitAt >= scene.seconds || project.scenes.length >= 40;
     $("scrub").max = total;
     $("scrub").value = cursor;
     $("time").textContent = clock(cursor) + " / " + clock(total);
-    globalThis.GhaylDraw(context, project, cursor, images);
+    studio.tick();
+    media.sync(Math.min(cursor,total-.00001),playing);
+    redraw();
   }
 
   function refresh(seconds) {
+    media.set(project);
+    studio.refresh();
     const [width, height] = core.size(project);
     canvas.width = width;
     canvas.height = height;
@@ -482,6 +494,7 @@
     previewEnd = null;
     cancelAnimationFrame(animation);
     audio.pause();
+    media.pause();
     $("playMark").toggleAttribute("hidden", false);
     $("pauseMark").toggleAttribute("hidden", true);
     label($("play"), t("play"));
@@ -490,7 +503,7 @@
   function navigate(to) {
     pause();
     editing = null;
-    paint(to);
+    paint(core.snap(to));
   }
 
   function togglePlay() {
@@ -520,7 +533,7 @@
   click("tryTransition", () => {
     const start = startOf(active);
     navigate(start - 0.45);
-    previewEnd = start + 0.85;
+    previewEnd = Math.min(core.duration(project),start + (project.scenes[active].fade??15)/30 + .35);
     togglePlay();
   });
   click("play", togglePlay);
@@ -577,6 +590,7 @@
         redrawCards = setTimeout(() => project.scenes.forEach((_, i) => updateCard(i)), 180);
       }
       else if (field !== "volume") updateCard(active);
+      if (field==="seconds") studio.refresh();
       updateButtons();
       paint(at);
     } else {
@@ -620,7 +634,7 @@
       const candidate = id === "projectName"
         ? { ...project, name: value }
         : patchScene({ [id]: value });
-      const nextCursor = id === "seconds" ? scenePosition(active) : cursor;
+      const nextCursor = id === "seconds" ? startOf(active) : cursor;
       handle(() => apply(candidate, images, nextCursor, id));
     });
     input.addEventListener("blur", () => {
@@ -662,7 +676,7 @@
 
   click("split", () => handle(() => {
     const { scene, local } = core.locate(project, cursor);
-    const seconds = Math.round(local);
+    const seconds = core.snap(local);
     const next = patchScene({ seconds });
     next.scenes.splice(active + 1, 0, { ...scene, seconds: scene.seconds - seconds, transition: "cut" });
     const frames = images.slice();
@@ -702,7 +716,7 @@
     soundtrack = file;
     if (file) audio.src = URL.createObjectURL(file);
     audio.load();
-    if (changed) queueDraft();
+    if (changed) {queueDraft();studio.refresh();}
     updateButtons();
   }
   audio.addEventListener("error", () => {
@@ -725,6 +739,7 @@
     flushDraft();
     $("recovery").hidden = true;
     draft = info ? { id: info.id, version: info.version, audio: sound } : { version: 0 };
+    studio.reset();
     savedSound = sound;
     attach(sound, false);
     history.length = 0;
@@ -744,7 +759,7 @@
     $("templates").showModal();
   });
   click("closeNew", () => $("templates").close());
-  for (const kind of ["launch", "story", "tutorial", "fromText"]) {
+  for (const kind of [...core.templates, "fromText"]) {
     click(kind, () => {
       try {
         const script = $("scriptText").value;
@@ -762,7 +777,7 @@
   }
 
   function filePicker(button, id, accept) {
-    click(button, () => {
+    if ($(button)) click(button, () => {
       pause();
       $(id).click();
     });
@@ -772,7 +787,10 @@
       if (!file) return;
       $("loading").showModal();
       try { await accept(file); }
-      catch (error) { notify(error.message || t("failed")); }
+      catch (error) {
+        if($("templates").open) $("scriptError").textContent=error.message||t("failed");
+        else notify(error.message || t("failed"));
+      }
       finally { $("loading").close(); }
     });
   }
@@ -782,6 +800,8 @@
     if (!packed && file.size > fileLimit) throw Error(t("size"));
     const { project: next, audio: sound } = packed
       ? await portable.open(file) : { project: checked(JSON.parse(await file.text())) };
+    for(const clip of next.tracks||[]) if(clip.file)
+      clip.file=new File([await clip.file.arrayBuffer()],clip.file.name,{type:clip.file.type});
     const nextImages = await core.loadImages(next);
     if (discardAllowed()) {
       const detached = sound && new File([await sound.arrayBuffer()], sound.name, { type: sound.type });
@@ -821,13 +841,14 @@
   }
 
   click("save", () => handle(() => {
-    if (!soundtrack || !canPack(soundtrack)) return $("json").click();
+    if (!project.tracks?.some(t=>t.file) && (!soundtrack || !canPack(soundtrack))) return $("json").click();
     out.download(portable.pack(project, soundtrack), filename("ghayl"));
     saved = project;
     savedSound = soundtrack;
     notify(t("bundled"));
   }));
   click("json", () => handle(() => {
+    if (project.tracks?.some(t=>t.file)) return $("save").click();
     const file = new Blob([JSON.stringify(checked(project))], { type: "application/json" });
     out.download(file, filename("json"));
     saved = project;
@@ -926,10 +947,34 @@
       togglePlay();
     } else if (!modifier && (key === "arrowright" || key === "arrowleft")) {
       event.preventDefault();
-      navigate(cursor + (key === "arrowright" ? 1 : -1));
+      navigate(cursor + (key === "arrowright" ? 1 : -1)*(event.shiftKey?1:1/30));
     }
   });
 
+  function redraw() {
+    globalThis.GhaylDraw(context,project,cursor,images,media);
+    if(!$("clipEdit").hidden) {
+      const mini=$("mini"), c=mini.getContext("2d");
+      const scale=Math.min(mini.width/canvas.width,mini.height/canvas.height);
+      const w=scale*canvas.width,h=scale*canvas.height;
+      c.clearRect(0,0,mini.width,mini.height);
+      c.drawImage(canvas,(mini.width-w)/2,(mini.height-h)/2,w,h);
+    }
+  }
+  const media=GhaylMedia.create(()=>{
+    if(!playing) {media.sync(Math.min(cursor,core.duration(project)-.00001));redraw();}
+  },()=>notify(t("failed")));
+  const studio=GhaylStudio({
+    $,core,read:()=>({project,scene:project.scenes[active],cursor,sound:soundtrack}),
+    change:(delta,at=cursor)=>apply({...project,...delta},images,at),
+    sceneEdit:delta=>apply(patchScene(delta),images,cursor),
+    navigate,pause,pick:filePicker,notify,download:out.download,
+    replaceTemplate:async model=>{
+      if(!discardAllowed()) return;
+      const decoded=await core.loadImages(model);
+      $("templates").close();replace(model,decoded,false);
+    }
+  });
   translate();
   images = project.scenes.map(() => null);
   refresh(0);
