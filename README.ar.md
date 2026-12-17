@@ -1,8 +1,19 @@
 <p align="center"><a href="https://ghaylstack.github.io/frames/?lang=ar"><img src="branding/cover-ar.svg" width="100%" alt="غيل فريمز · حوّل نصّك إلى فيديو بالعربية أو الإنجليزية"></a></p>
 
-<p align="center"><a href="README.md">English</a> · <a href="https://ghaylstack.github.io/frames/Ghayl-Frames.html?lang=ar"><strong>افتح المحرّر</strong></a> · <a href="https://github.com/GhaylStack/GhaylStack.github.io/releases/download/frames-v1.0.0/Ghayl-Frames-1.0.0.zip">نزّل حزمة ZIP</a> · <a href="docs/ar.md">دليل الاستخدام</a> · <a href="https://github.com/GhaylStack/GhaylStack.github.io/releases/tag/frames-v1.0.0">الإصدار 1.0.0</a></p>
+<p align="center"><a href="README.md">English</a> · <a href="https://ghaylstack.github.io/frames/Ghayl-Frames.html?lang=ar"><strong>افتح المحرّر</strong></a> · <a href="https://github.com/GhaylStack/GhaylStack.github.io/releases/download/frames-v1.1.0/Ghayl-Frames-1.1.0.zip">نزّل حزمة ZIP</a> · <a href="docs/ar.md">دليل الاستخدام</a> · <a href="https://github.com/GhaylStack/GhaylStack.github.io/releases/tag/frames-v1.1.0">الإصدار 1.1.0</a></p>
 
 اكتب نصًّا قصيرًا، وحدّد مدة كل مشهد، وأضف صورك وتعليقك الصوتي. افتح **Ghayl-Frames.html** بعد فك الضغط للتحرير دون اتصال. يعمل المحرّر من المتصفح دون حساب أو تثبيت.
+
+## جرّب غيل فريمز 1.1
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="branding/editor-ar-dark.png">
+  <img src="branding/editor-ar-light.png" width="100%" alt="محرّر غيل فريمز بالعربية مع شريط المشاهد">
+</picture>
+
+[المظهر الفاتح](branding/editor-ar-light.png) · [المظهر الداكن](branding/editor-ar-dark.png)
+
+اختر المشهد الثاني من قالب إطلاق المنتج وجرّب انتقال المسح. حرّك المؤشر إلى الثانية السادسة واضغط المقص. ينقسم المشهد إلى جزأين ويبقى طول الفيديو ١٣ ثانية.
 
 | جرّب القالب | مشروع للتعديل | المقاس والوقت |
 | --- | --- | --- |
@@ -10,11 +21,11 @@
 | [شرح أوامر Git](https://ghaylstack.github.io/frames/Ghayl-Frames.html?lang=ar&template=tutorial) | [العربية](examples/tutorial-ar.json) · [English](examples/tutorial-en.json) | أفقي · ١٨ ثانية |
 | [قصة صباح عُماني](https://ghaylstack.github.io/frames/Ghayl-Frames.html?lang=ar&template=story) | [العربية](examples/story-ar.json) · [English](examples/story-en.json) | عمودي · ١٣ ثانية |
 
-[شاهد المثال العربي](https://github.com/GhaylStack/GhaylStack.github.io/releases/download/frames-v1.0.0/Ghayl-Frames-AR.mp4) · [بصمات التحقق](https://github.com/GhaylStack/GhaylStack.github.io/releases/download/frames-v1.0.0/SHA256SUMS.txt)
+[شاهد المثال العربي](https://github.com/GhaylStack/GhaylStack.github.io/releases/download/frames-v1.1.0/Ghayl-Frames-AR.mp4) · [بصمات التحقق](https://github.com/GhaylStack/GhaylStack.github.io/releases/download/frames-v1.1.0/SHA256SUMS.txt)
 
 ## احفظ عملك
 
-ينزّل المحرّر المشروع بصيغة JSON مع الصور. أعد إرفاق الملف الصوتي عند فتحه. تستطيع حفظ صورة PNG أو نص المشاهد الموقّت بصيغة SRT. يدعم تسجيل الفيديو MP4 أو WebM حسب المتصفح، ويتطلّب إبقاء الصفحة ظاهرة. استخدم التصدير المحلي لإنتاج MP4 بمعدّل ثابت قدره ٣٠ إطارًا في الثانية.
+اختر **حفظ المشروع** لتنزيل ملف ‎.ghayl مع التعليق الصوتي، أو ملف JSON إذا كان المشروع صامتًا. افتح **المسودات** لاستكمال عملك في المتصفح نفسه. نزّل نسخة قبل مسح بيانات الموقع. تستطيع حفظ صورة PNG أو نص المشاهد الموقّت بصيغة SRT. يدعم تسجيل الفيديو MP4 أو WebM حسب المتصفح، ويتطلّب إبقاء الصفحة ظاهرة. استخدم التصدير المحلي لإنتاج MP4 بمعدّل ثابت قدره ٣٠ إطارًا في الثانية.
 
 ## التشغيل البرمجي
 

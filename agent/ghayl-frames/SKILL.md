@@ -13,4 +13,6 @@ Work from the folder containing cli.mjs. If this guide has been installed elsewh
 4. Run node cli.mjs check project.json and inspect the reported size, scene count and total seconds. Fix any issues, then run node cli.mjs build project.json review and node cli.mjs srt project.json captions.srt. Append --audio path/to/narration.wav to build when supplied. Open review/index.html locally and inspect scene boundaries when browser access is available.
 5. If video is requested, use node cli.mjs render project.json output.mp4 with the same optional audio. Verify the result with ffprobe. Report language, dimensions, timing and audio. When export tools are unavailable return the editable project and review folder, and say what could not be checked.
 
+Starting with 1.1, check, srt, build and render also accept .ghayl files. These carry the original soundtrack. Use --audio only to replace it deliberately. Use the optional volume and transition fields described in docs/format.md.
+
 Keep original inputs unchanged. Do not upload or publish a video without the user's request.

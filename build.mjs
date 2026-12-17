@@ -11,12 +11,12 @@ function makePages(read) {
     '<title>Ghayl Frames · غيل فريمز</title>\n<style>\n' + read('editor.css') + '\n</style></head>\n<body>\n';
   return {
     'index.html': read('tour.html').replace('<!--FRAMES_ENGINE-->', () => engine),
-    'Ghayl-Frames.html': head + read('editor.html') + '\n' + engine + '\n' + script('export') + '\n' + script('editor') + '\n</body></html>\n'
+    'Ghayl-Frames.html': head + read('editor.html') + '\n' + engine + '\n' + script('portable') + '\n' + script('drafts') + '\n' + script('export') + '\n' + script('editor') + '\n</body></html>\n'
   };
 }
 
 const path = name => fileURLToPath(new URL(name, import.meta.url));
-const read = name => readFileSync(path(name), "utf8");
+const read = name => readFileSync(path(name), "utf8").replace(/\r\n/g, "\n");
 for (const [name, html] of Object.entries(makePages(read))) {
   if (process.argv.includes("--check")) {
     if (read(name) !== html) throw Error("Rebuild " + name + " with node build.mjs");

@@ -15,13 +15,15 @@
       "title": "رتّب مشهدك",
       "body": "اكتب عنوانًا\nأضف صورة من جهازك\nاضبط توقيت العرض",
       "seconds": 5,
-      "style": "steps"
+      "style": "steps",
+      "transition": "wipe"
     },
     {
       "title": "قصّة واحدة بثلاثة مقاسات",
       "body": "اختر العرض الأفقي أو المربّع أو العمودي قبل التصدير.",
       "seconds": 4,
-      "style": "quote"
+      "style": "quote",
+      "transition": "dissolve"
     }
   ]
 }

@@ -15,13 +15,15 @@
       "title": "Build a scene",
       "body": "Write a headline\nAdd a photograph\nSet the timing",
       "seconds": 5,
-      "style": "steps"
+      "style": "steps",
+      "transition": "wipe"
     },
     {
       "title": "One story. Three screens.",
       "body": "Switch between wide, square and vertical before you export.",
       "seconds": 4,
-      "style": "quote"
+      "style": "quote",
+      "transition": "dissolve"
     }
   ]
 }

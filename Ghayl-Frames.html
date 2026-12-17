@@ -215,6 +215,89 @@ dialog::backdrop { background: #010615c9; }
   footer span:last-child { display: none; }
 }
 
+/* Timeline, draft library and appearance */
+header { gap: 12px; padding-block: 14px; }
+#projectName { flex: 1; }
+#tryTransition { align-self: end; }
+#timeline button { grid-template-columns: minmax(0, 1fr) auto; gap: 4px; padding: 6px 8px 10px; }
+#timeline button.over { outline: 2px dashed var(--focus); outline-offset: -3px; }
+#timeline canvas {
+  grid-column: 1/-1; grid-row: 1; width: 100%; height: 68px;
+  border-radius: 6px; object-fit: contain; background: #050c19; box-shadow: none;
+}
+#timeline bdi { font-size: .86rem; }
+#timeline small { font-size: .72rem; }
+#timeline button > * { pointer-events: none; }
+#timeline { padding-bottom: 6px; }
+.info { padding: 0 16px 6px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#draftState { color: var(--mint); font-weight: 500; font-size: .79rem; min-height: 32px; padding: 4px; }
+#draftState::before { content: ""; background: currentColor; width: 6px; height: 6px; border-radius: 50%; }
+#draftState.warning, #draftError { color: var(--error); }
+#draftList { display: grid; gap: 8px; }
+#draftList div { display: flex; gap: 6px; align-items: center; }
+#draftList button:first-child { flex: 1; display: grid; grid-template-columns: minmax(0,1fr); text-align: start; gap: 3px; }
+#draftList bdi { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#draftList button:last-child { color: var(--error); }
+.check { display: flex; align-items: center; }
+.check input { width: 18px; height: 18px; }
+#volume { padding: 0; }
+#audioLevel { width: clamp(88px, 13vw, 150px); }
+#closeProjects { font-size: 1.5rem; }
+:root[data-mode=light] {
+  color-scheme: light;
+  --navy: #edf3f6; --panel: #fff; --edge: #cfdee6; --ink: #102839; --muted: #496578;
+  --mint: #006f62; --focus: #9a4c02; --error: #b52f41;
+}
+[data-mode=light] :is(input, select, textarea, #projectName) { background: #f5f9fb; }
+[data-mode=light] button:not(.ghost,.primary,#play) { background: #eef5f7; }
+[data-mode=light] :is(button.primary,#play,a.primary) { background: var(--mint); color: white; }
+[data-mode=light] :is(button.primary,#play,a.primary):hover { background: #00584e !important; }
+[data-mode=light] button:enabled:not(.primary,#play):hover { background: #dcecf0; }
+[data-mode=light] #timeline button[aria-current] { background: #dcf7f1; }
+[data-mode=light] .screen { background-color: #dae5eb; background-image: radial-gradient(#b6c8d3 .85px, transparent .85px); }
+[data-mode=light] .secondary { border-color: #96cec5; }
+[data-mode=light] .samples button { color: var(--ink); }
+@media(min-width:851px) {
+  .screen { padding: 14px; }
+  #preview { max-height: clamp(310px, calc(100dvh - 470px), 720px); }
+  .fields { gap: 10px; }
+  .transport { padding-block: 8px; }
+  .track { flex-wrap: wrap; gap: 10px; }
+  #audioLevel { order: 4; width: 100%; grid-template-columns: auto 1fr; }
+  #body { min-height: 90px; height: 105px; }
+}
+@media(max-width:1190px) {
+  .tools button:is(#newProject,#library,#open) span { display:none; }
+}
+@media(max-width:1060px) and (min-width:851px) {
+  header { flex-wrap: nowrap; }
+  .tools { width: auto; }
+  .tools #save span { display:none; }
+}
+@media(max-width:850px) {
+  #appearance { margin-inline-start: auto; }
+  #lang { margin-inline-start: 0; }
+  .track { flex-wrap: wrap; }
+  #audioLevel { order: 4; width: 100%; grid-template-columns: auto 1fr; }
+}
+@media(max-width:580px) {
+  .tools { display:grid; grid-template-columns: repeat(5,1fr) auto; width:100%; }
+  .tools #export { grid-column: 1/-1; }
+  .tools #lang { font-size: .8rem; }
+  .tools #appearance { width: 100%; }
+  .info { padding-inline: 10px; }
+  .info small { display: none; }
+  .sequence .group button { width: 36px; min-height: 38px; }
+  .sequence .group #add { width: auto; }
+  .stage .row h2 small { display: block; margin: 0; }
+  .stage .row .group button { font-size: .8rem; padding: 4px; }
+  .stage .row .group svg { display:none; }
+}
+@media(max-width:380px) {
+  #add span { display: none; }
+  .sequence .group #add { padding-inline: 9px; }
+}
+
 </style></head>
 <body>
 <header>
@@ -228,9 +311,11 @@ dialog::backdrop { background: #010615c9; }
   </h1>
   <input id="projectName" dir="auto" data-label="projectName" maxlength="80" required>
   <div class="group tools">
+    <button id="library" data-label="library"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5v14m5-14v14m4-14 6 14"/></svg><span data-t="library"></span></button>
     <button id="newProject" data-label="newProject"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM17.5 14v7M14 17.5h7"/></svg><span data-t="newProject"></span></button>
     <button id="open" data-label="open"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 18V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v1M3 18l3-7h16l-3 8a2 2 0 0 1-2 1H5a2 2 0 0 1-2-2Z"/></svg><span data-t="open"></span></button>
     <button id="save" data-label="save"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span data-t="save"></span></button>
+    <button id="appearance" class="ghost icon" data-label="appearance"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg></button>
     <button id="lang" class="ghost" data-label="lang"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M2 12h20M12 2c-6 6-6 14 0 20 6-6 6-14 0-20"/></svg><span data-t="lang"></span></button>
     <button id="export" class="primary" data-label="export"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M6 11H4v10h16V11h-2"/></svg><span data-t="export"></span></button>
   </div>
@@ -242,6 +327,7 @@ dialog::backdrop { background: #010615c9; }
       <div class="row">
         <h2><span data-t="preview"></span> <small id="resolution" dir="ltr"></small></h2>
         <div class="group">
+          <button id="json" class="ghost" data-label="json">JSON</button>
           <button id="png" class="ghost" data-label="png"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 7h2l2-3h6l2 3h4v13H3V7zM16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0"/></svg><span data-t="png"></span></button>
           <button id="srt" class="ghost" data-label="srt"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM6 12h4m3 0h5M6 16h8m3 0h1"/></svg><span data-t="srt"></span></button>
         </div>
@@ -264,20 +350,14 @@ dialog::backdrop { background: #010615c9; }
         <div class="group">
           <button id="earlier" class="ghost icon flip" data-label="earlier"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M19 12H5m6 6-6-6 6-6"/></svg></button>
           <button id="later" class="ghost icon flip" data-label="later"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+          <button id="split" class="ghost icon" data-label="split"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M8 8l12 12M8 16 20 4"/></svg></button>
           <button id="copy" class="ghost icon" data-label="copy"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 8h13v13H8zM16 5V3H3v13h2"/></svg></button>
           <button id="remove" class="ghost icon" data-label="remove"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15m-9 5v5m4-5v5"/></svg></button>
           <button id="add" class="secondary" data-label="add"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg><span data-t="add"></span></button>
         </div>
       </div>
       <div id="timeline" role="group" data-label="timeline"></div>
-    </section>
-    <section class="track">
-      <button id="audio" data-label="audio"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17V5l11-2v12M9 9l11-2M9 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0m11-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg><span data-t="audio"></span></button>
-      <div>
-        <bdi id="audioName"></bdi>
-        <small data-t="audioHint"></small>
-      </div>
-      <button id="clearAudio" class="ghost icon" data-label="clearAudio"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+      <div class="info"><small data-t="timelineHint"></small><button id="draftState" class="ghost" data-label="library"></button></div>
     </section>
   </div>
 
@@ -294,6 +374,10 @@ dialog::backdrop { background: #010615c9; }
         <div class="pair">
           <label><span data-t="style"></span><select id="style"><option data-t="title" value="title"></option><option data-t="steps" value="steps"></option><option data-t="quote" value="quote"></option><option data-t="code" value="code"></option></select></label>
           <label><span data-t="seconds"></span><input type="number" id="seconds" min="1" max="30" step="1" required></label>
+        </div>
+        <div class="pair">
+          <label><span data-t="transition"></span><select id="transition"><option data-t="cut" value="cut"></option><option data-t="dissolve" value="dissolve"></option><option data-t="wipe" value="wipe"></option></select></label>
+          <button id="tryTransition" class="secondary" data-t="tryTransition"></button>
         </div>
         <label><span data-t="title"></span><input id="title" maxlength="100" dir="auto" required></label>
         <label><span data-t="body"></span><textarea id="body" dir="auto" rows="4" maxlength="380"></textarea></label>
@@ -314,14 +398,38 @@ dialog::backdrop { background: #010615c9; }
         </div>
       </div>
     </section>
+    <section class="track">
+      <button id="audio" data-label="audio"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M9 17V5l11-2v12M9 9l11-2M9 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0m11-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0"/></svg><span data-t="audio"></span></button>
+      <div>
+        <bdi id="audioName"></bdi>
+        <small data-t="audioHint" id="audioHint"></small>
+      </div>
+      <label id="audioLevel" hidden><span><span data-t="volume"></span> <output id="level"></output></span>
+        <input id="volume" type="range" min="0" max="100" value="100" data-label="volume">
+      </label>
+      <button id="clearAudio" class="ghost icon" data-label="clearAudio"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+    </section>
   </aside>
 </main>
 <footer><span data-t="local"></span><span data-t="keys"></span></footer>
 <div id="status" role="status" aria-live="polite"></div>
 
-<input id="projectFile" type="file" accept="application/json,.json" hidden>
+<input id="projectFile" type="file" accept="application/json,.json,.ghayl" hidden>
 <input id="imageFile" type="file" accept="image/jpeg,image/png,image/webp" hidden>
 <input id="audioFile" type="file" accept="audio/*" hidden>
+
+<dialog id="projects" aria-labelledby="projectsHeading">
+  <div class="row">
+    <h2 id="projectsHeading" data-t="library"></h2>
+    <button id="closeProjects" class="ghost icon" data-label="close">×</button>
+  </div>
+  <div class="fields">
+    <small data-t="draftHint"></small>
+    <label class="check"><input id="auto" type="checkbox" checked><span data-t="automatic"></span></label>
+    <div id="draftList"></div>
+    <span id="draftError" role="alert"></span>
+  </div>
+</dialog>
 
 <dialog id="templates" aria-labelledby="startHeading">
   <div class="row">
@@ -404,6 +512,11 @@ dialog::backdrop { background: #010615c9; }
       theme: choice(input.theme, ["lagoon", "dusk", "paper"], "theme", "المظهر"),
       scenes: []
     };
+    if (input.volume !== undefined) {
+      requireThat(Number.isInteger(input.volume) && input.volume >= 0 && input.volume <= 100,
+        "Volume must be 0–100", "مستوى الصوت من ٠ إلى ١٠٠");
+      p.volume = input.volume;
+    }
     let bytes = 0;
     for (const s of input.scenes) {
       const n = p.scenes.length + 1;
@@ -415,6 +528,8 @@ dialog::backdrop { background: #010615c9; }
         seconds: s.seconds,
         style: choice(s.style, ["title", "steps", "quote", "code"], "layout", "التخطيط")
       };
+      if (s.transition !== undefined)
+        scene.transition = choice(s.transition, ["cut", "dissolve", "wipe"], "transition", "الانتقال");
       if (s.image != null && s.image !== "") {
         scene.image = imageData(s.image);
         bytes += scene.image.length;
@@ -488,7 +603,10 @@ dialog::backdrop { background: #010615c9; }
     const pack = templates[choice(template, Object.keys(templates), "template", "القالب")];
     const [name, ...rows] = pack[choice(lang, ["ar", "en"], "language", "خيار اللغة")];
     return validate({ version: 1, lang, name, theme: pack.theme, format: pack.format,
-      scenes: rows.map(([style, seconds, title, body]) => ({ style, seconds, title, body })) });
+      scenes: rows.map(([style, seconds, title, body], i) => ({
+        style, seconds, title, body,
+        ...(template === "launch" && i ? { transition: i === 1 ? "wipe" : "dissolve" } : {})
+      })) });
   }
   function fromText(text, lang = "ar") {
     requireThat(typeof text === "string" && text.trim() && text.length <= 25000,
@@ -933,8 +1051,39 @@ dialog::backdrop { background: #010615c9; }
     }
   }
 
+  // Composite complete frames, so text and photo opacity stay in sync.
+  // Only the incoming half second is affected. Audio and captions keep their timing.
+  const layers = new WeakMap();
   globalThis.GhaylDraw = function draw(ctx, project, seconds, images = []) {
     const cue = globalThis.GhaylCore.locate(project, seconds);
+    const mode = cue.scene.transition;
+    if (!cue.index || !mode || mode === "cut" || cue.local >= 0.5)
+      return paint(ctx, project, cue, images);
+    const { width, height } = ctx.canvas;
+    let layer = layers.get(ctx);
+    if (!layer || layer.width !== width || layer.height !== height) {
+      layer = document.createElement("canvas");
+      layer.width = width;
+      layer.height = height;
+      layers.set(ctx, layer);
+    }
+    const prior = globalThis.GhaylCore.locate(project, cue.start - 0.0001);
+    paint(ctx, project, prior, images);
+    paint(layer.getContext("2d"), project, cue, images);
+    const t = cue.local * 2;
+    const mix = t * t * (3 - 2 * t);
+    ctx.save();
+    ctx.resetTransform();
+    if (mode === "wipe") {
+      ctx.beginPath();
+      ctx.rect(project.lang === "ar" ? width * (1 - mix) : 0, 0, width * mix, height);
+      ctx.clip();
+    } else ctx.globalAlpha = mix;
+    ctx.drawImage(layer, 0, 0);
+    ctx.restore();
+  };
+
+  function paint(ctx, project, cue, images) {
     const { scene, index, start, local } = cue;
     const time = start + local;
     const image = images[index];
@@ -992,6 +1141,125 @@ dialog::backdrop { background: #010615c9; }
 
 </script>
 <script>
+// A small header keeps the audio as raw bytes instead of inflating it into JSON.
+(() => {
+  "use strict";
+  const MiB = 1024 * 1024;
+  const formats = new Map(Object.entries({
+    mp3: "audio/mpeg", m4a: "audio/mp4", wav: "audio/wav", ogg: "audio/ogg",
+    opus: "audio/ogg", aac: "audio/aac", flac: "audio/flac",
+  }));
+  function check(value) {
+    if (!value) throw Error("Invalid .ghayl file · ملف غيل غير صالح");
+  }
+  function audioType(name, size) {
+    const ext = typeof name === "string" && /\.([a-z0-9]+)$/i.exec(name)?.[1].toLowerCase();
+    if (!formats.has(ext) || name.length > 255 || /[\\/:<>\x00-\x1f]/.test(name) ||
+        !Number.isInteger(size) || size <= 0 || size > 96 * MiB)
+      throw Error("Use MP3, M4A, WAV, OGG, Opus, AAC or FLAC up to 96 MiB · اختر ملف صوت مدعومًا حتى ٩٦ ميبيبايت");
+    return formats.get(ext);
+  }
+  function pack(project, audio) {
+    audioType(audio.name, audio.size);
+    const body = new Blob([JSON.stringify(globalThis.GhaylCore.validate(project))]);
+    const name = new Blob([audio.name]);
+    check(body.size <= 16 * MiB);
+    const header = new DataView(new ArrayBuffer(16));
+    header.setUint32(0, 0x47484631); // GHF1
+    header.setUint32(4, body.size);
+    header.setUint32(8, name.size);
+    header.setUint32(12, audio.size);
+    return new Blob([header, body, name, audio], { type: "application/octet-stream" });
+  }
+  async function open(file) {
+    check(file.size >= 16);
+    const header = new DataView(await file.slice(0, 16).arrayBuffer());
+    check(header.getUint32(0) === 0x47484631);
+    const body = header.getUint32(4), label = header.getUint32(8), bytes = header.getUint32(12);
+    check(body <= 16 * MiB && label <= 1024 && file.size === 16 + body + label + bytes);
+    const decode = async (start, length) => new TextDecoder("utf-8", { fatal: true })
+      .decode(await file.slice(start, start + length).arrayBuffer());
+    const name = await decode(16 + body, label);
+    const type = audioType(name, bytes);
+    const project = globalThis.GhaylCore.validate(JSON.parse(await decode(16, body)));
+    return { project, audio: new File([file.slice(16 + body + label)], name, { type }) };
+  }
+  globalThis.GhaylPortable = Object.freeze({ open, pack, audioType });
+})();
+
+</script>
+<script>
+// Keep the lightweight library index separate from large media. All changes to
+// one draft commit atomically, including its audio and its library entry.
+(() => {
+  "use strict";
+  let connection;
+  function connect() {
+    if (connection) return connection;
+    return connection = new Promise((resolve, reject) => {
+      const request = indexedDB.open("ghayl-frames-library", 1);
+      request.onupgradeneeded = () => {
+        for (const store of ["index", "project", "audio"]) request.result.createObjectStore(store);
+      };
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => resolve(request.result);
+    });
+  }
+  async function transaction(stores, mode, run) {
+    const db = await connect();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(stores, mode);
+      const store = key => tx.objectStore(key);
+      tx.onabort = () => reject(tx.error || Error("Draft changed"));
+      let result;
+      tx.oncomplete = () => resolve(result?.());
+      try { result = run(store, tx); }
+      catch (error) { tx.abort(); reject(error); }
+    });
+  }
+  function list() {
+    return transaction(["index"], "readonly", store => {
+      const items = store("index").getAll();
+      return () => items.result.sort((a, b) => b.time - a.time);
+    });
+  }
+  const stores = ["index", "project", "audio"];
+  function read(id) {
+    return transaction(stores, "readonly", store => {
+      const data = store("project").get(id);
+      const audio = store("audio").get(id);
+      const info = store("index").get(id);
+      return () => ({ project: data.result, audio: audio.result, info: info.result });
+    });
+  }
+  function change(id, version, data) {
+    return transaction(stores, "readwrite", (store, tx) => {
+      const row = store("index").get(id);
+      row.onsuccess = () => {
+        // Another tab has saved or deleted this entry in the meantime.
+        if ((row.result?.version ?? 0) !== version) return tx.abort();
+        if (!data) {
+          for (const key of stores) store(key).delete(id);
+          return;
+        }
+        const { project, audio, cursor } = data;
+        store("index").put({
+          id, name: project.name, time: Date.now(), version: version + 1,
+          seconds: globalThis.GhaylCore.duration(project), cursor, sound: !!audio,
+        }, id);
+        store("project").put(project, id);
+        if (data.updateAudio) {
+          if (audio) store("audio").put(audio, id);
+          else store("audio").delete(id);
+        }
+      };
+    });
+  }
+  globalThis.GhaylDrafts = Object.freeze({ list, read, change });
+})();
+
+</script>
+<script>
 // Browser export runs in real time. The CLI uses a separate frame-by-frame encoder.
 (() => {
   "use strict";
@@ -1010,14 +1278,14 @@ dialog::backdrop { background: #010615c9; }
     return typeof globalThis.MediaRecorder === "function" &&
       typeof globalThis.HTMLCanvasElement?.prototype.captureStream === "function";
   }
-  function chooseRecorder(stream, withAudio) {
+  function chooseRecorder(stream, withAudio, fallback) {
     const options = [
       withAudio ? "video/mp4;codecs=avc1.42E028,mp4a.40.2" : "video/mp4;codecs=avc1.42E028",
       withAudio ? "video/webm;codecs=vp9,opus" : "video/webm;codecs=vp9",
       withAudio ? "video/webm;codecs=vp8,opus" : "video/webm;codecs=vp8",
       "video/mp4", "video/webm"
     ];
-    for (const mimeType of options) {
+    for (const mimeType of (fallback ? [options[2], options[1], "video/webm"] : options)) {
       try {
         if (MediaRecorder.isTypeSupported(mimeType))
           return new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 6000000 });
@@ -1026,15 +1294,33 @@ dialog::backdrop { background: #010615c9; }
     throw Error("No supported video encoder · لا يتوفر ترميز فيديو مناسب");
   }
   async function record(project, images, audioFile, progress, signal) {
+    const attempt = fallback => capture(project, images, audioFile, progress, signal, fallback);
+    const video = await attempt(false);
+    if (video) return video;
+    // Some drivers advertise an encoder but return an empty stream on short clips.
+    signal.throwIfAborted();
+    progress(0);
+    const retry = await attempt(true);
+    if (!retry) throw Error("No frames recorded · لم تُسجَّل إطارات");
+    return retry;
+  }
+  async function capture(project, images, audioFile, progress, signal, fallback) {
     signal.throwIfAborted();
     const core = globalThis.GhaylCore;
     const p = core.validate(project);
     const duration = core.duration(p);
     const canvas = document.createElement("canvas");
     [canvas.width, canvas.height] = core.size(p);
-    const ctx = canvas.getContext("2d", { alpha: false });
+    const ctx = canvas.getContext("2d", { alpha: false, willReadFrequently: true });
     const draw = seconds => globalThis.GhaylDraw(ctx, p, seconds, images);
-    const stream = canvas.captureStream(30);
+    draw(0);
+    // On retry, bypass canvas capture if the browser supports explicit video
+    // frames. Some compositors never sample a short, detached canvas.
+    const direct = fallback && typeof MediaStreamTrackGenerator === "function" &&
+      typeof VideoFrame === "function" && new MediaStreamTrackGenerator({ kind: "video" });
+    const writer = direct ? direct.writable.getWriter() : null;
+    const stream = direct ? new MediaStream([direct]) : canvas.captureStream(30);
+    const videoTrack = stream.getVideoTracks()[0];
     let source, audio, recorder, frame, timer;
     try {
       if (audioFile) {
@@ -1047,10 +1333,12 @@ dialog::backdrop { background: #010615c9; }
         source = audio.createBufferSource();
         source.buffer = track;
         const dest = audio.createMediaStreamDestination();
-        source.connect(dest);
+        const gain = audio.createGain();
+        gain.gain.value = (p.volume ?? 100) / 100;
+        source.connect(gain).connect(dest);
         stream.addTrack(dest.stream.getAudioTracks()[0]);
       }
-      recorder = chooseRecorder(stream, !!source);
+      recorder = chooseRecorder(stream, !!source, fallback);
       const chunks = [];
       await new Promise((resolve, reject) => {
         const cancel = () => reject(signal.reason);
@@ -1072,18 +1360,25 @@ dialog::backdrop { background: #010615c9; }
           if (document.hidden) throw Error("Keep this tab visible · أبقِ علامة التبويب في المقدمة");
           recorder.start(1000);
           draw(0);
+          videoTrack.requestFrame?.();
           source?.start();
           const origin = performance.now();
-          const tick = now => {
+          const tick = async now => {
             try {
               const t = Math.max(0, (now - origin) / 1000);
               draw(Math.min(t, duration));
+              if (writer) {
+                const image = new VideoFrame(canvas, { timestamp: Math.round(now * 1000) });
+                try { await writer.write(image); } finally { image.close(); }
+                if (signal.aborted || recorder.state === "inactive") return;
+              } else videoTrack.requestFrame?.();
               progress(Math.min(1, t / duration));
               if (t >= duration) recorder.stop();
               else frame = requestAnimationFrame(tick);
             } catch (e) { cleanup(); reject(e); }
           };
-          frame = requestAnimationFrame(tick);
+          if (writer) tick(origin);
+          else frame = requestAnimationFrame(tick);
           timer = setTimeout(() => {
             cleanup();
             reject(Error("Recording timed out · انتهت مهلة التسجيل"));
@@ -1091,7 +1386,7 @@ dialog::backdrop { background: #010615c9; }
         } catch (error) { cleanup(); reject(error); }
       });
       signal.throwIfAborted();
-      if (!chunks.length) throw Error("No frames recorded · لم تُسجَّل إطارات");
+      if (chunks.reduce((bytes, chunk) => bytes + chunk.size, 0) < 512) return null;
       const mime = chunks[0].type || recorder.mimeType;
       const extension = mime.startsWith("video/mp4") ? "mp4" : "webm";
       return { blob: new Blob(chunks, { type: "video/" + extension }), extension };
@@ -1099,6 +1394,7 @@ dialog::backdrop { background: #010615c9; }
       cancelAnimationFrame(frame);
       clearTimeout(timer);
       if (recorder && recorder.state !== "inactive") recorder.stop();
+      writer?.releaseLock();
       for (const track of stream.getTracks()) track.stop();
       if (audio) await audio.close().catch(() => {});
     }
@@ -1122,8 +1418,30 @@ dialog::backdrop { background: #010615c9; }
   const words = {
     projectName: ["Project name", "اسم المشروع"],
     newProject: ["New project", "مشروع جديد"],
-    open: ["Open JSON", "فتح JSON"],
-    save: ["Save JSON", "حفظ JSON"],
+    open: ["Open", "فتح"],
+    save: ["Save project", "حفظ المشروع"],
+    json: ["Download JSON without audio", "تنزيل JSON بدون الصوت"],
+    library: ["Drafts", "المسودات"],
+    appearance: ["Toggle light or dark mode", "تبديل المظهر الفاتح والداكن"],
+    volume: ["Volume", "الصوت"],
+    split: ["Split at nearest second", "تقسيم عند أقرب ثانية"],
+    timelineHint: ["Drag to reorder · Split at a whole second", "اسحب لترتيب المشاهد · قسّم عند ثانية كاملة"],
+    transition: ["Entrance", "انتقال الدخول"],
+    cut: ["Cut", "قطع مباشر"],
+    dissolve: ["Dissolve", "تلاشي"],
+    wipe: ["Wipe", "مسح"],
+    tryTransition: ["Preview transition", "جرّب الانتقال"],
+    automatic: ["Autosave on this device", "حفظ تلقائي على هذا الجهاز"],
+    draftHint: ["Drafts include audio in this browser. Download a copy before clearing site data.", "تشمل المسودات الصوت في هذا المتصفح. نزّل نسخة قبل مسح بيانات الموقع."],
+    empty: ["No drafts yet.", "ما عندك مسودات حتى الآن."],
+    off: ["Autosave off", "الحفظ التلقائي متوقف"],
+    ready: ["Autosave on", "الحفظ التلقائي مفعّل"],
+    waiting: ["Saving…", "جارٍ الحفظ…"],
+    stored: ["Saved locally", "محفوظ على الجهاز"],
+    noStore: ["Draft unavailable. Download a copy.", "تعذر حفظ المسودة. نزّل نسخة."],
+    deleteDraft: ["Delete draft", "حذف المسودة"],
+    confirmDelete: ["Delete this local draft?", "حذف هذه المسودة من الجهاز؟"],
+    bundled: ["Project downloaded with sound.", "تم طلب تنزيل المشروع مع الصوت."],
     lang: ["العربية", "English"],
     export: ["Export video", "تصدير الفيديو"],
     preview: ["Preview", "المعاينة"],
@@ -1141,7 +1459,8 @@ dialog::backdrop { background: #010615c9; }
     remove: ["Delete scene", "حذف المشهد"],
     audio: ["Soundtrack", "ملف صوتي"],
     clearAudio: ["Remove audio", "إزالة الصوت"],
-    audioHint: ["Audio starts at zero. Reattach it after opening a JSON file.", "يبدأ الصوت من أول الفيديو. أعد إرفاقه عند فتح ملف JSON."],
+    external: ["Keep this audio separately. Save a JSON copy.", "احتفظ بهذا الصوت منفصلًا واحفظ نسخة JSON."],
+    audioHint: ["Save project includes sound in a .ghayl file.", "حفظ المشروع يضمّن الصوت في ملف ‎.ghayl"],
     scene: ["Scene", "المشهد"],
     undo: ["Undo", "تراجع"],
     redo: ["Redo", "إعادة"],
@@ -1166,7 +1485,7 @@ dialog::backdrop { background: #010615c9; }
     language: ["Video language", "لغة الفيديو"],
     ar: ["العربية", "العربية"],
     en: ["English", "English"],
-    local: ["Files stay on this device. Save JSON to keep editing later.", "تبقى ملفاتك على جهازك. احفظ ملف JSON لمتابعة التعديل لاحقًا."],
+    local: ["Files stay on this device. Download a copy to keep your work.", "تبقى ملفاتك على جهازك. نزّل نسخة للاحتفاظ بعملك."],
     keys: ["Space to play · ← → to seek · Ctrl + S to save", "المسافة للتشغيل · الأسهم للتنقل · Ctrl + S للحفظ"],
     close: ["Close", "إغلاق"],
     launch: ["Launch", "إطلاق منتج"],
@@ -1182,13 +1501,13 @@ dialog::backdrop { background: #010615c9; }
     recording: ["Keep this tab visible while recording in real time.", "أبقِ هذه الصفحة ظاهرة أثناء تسجيل الفيديو بالسرعة الفعلية."],
     done: ["Ready. Save your video before closing this window.", "الفيديو جاهز. احفظه قبل إغلاق هذه النافذة."],
     unsupported: ["Video recording is unavailable in this browser. Try a recent desktop browser.", "التسجيل غير متاح في هذا المتصفح. جرّب متصفحًا حديثًا على الكمبيوتر."],
-    discard: ["Replace the current project and remove its audio? Save a JSON copy first if you need it.", "هل تريد استبدال المشروع وإزالة الصوت؟ احفظ نسخة JSON أولًا إذا احتجت إليها."],
+    discard: ["Leave this project? Download a copy first to keep your edits.", "مغادرة المشروع؟ نزّل نسخة أولًا للاحتفاظ بالتعديلات."],
     invalid: ["The value was invalid. The last valid value was restored.", "القيمة غير صالحة. أعدنا آخر قيمة صالحة."],
     size: ["The project must fit in 16 MiB.", "يجب ألا يتجاوز حجم المشروع ١٦ ميبيبايت."],
     badImage: ["Choose a PNG, JPEG or WebP up to 2 MiB.", "اختر صورة PNG أو JPEG أو WebP حتى ٢ ميبيبايت."],
     badAudio: ["Audio playback failed. Check the audio file and format.", "تعذر تشغيل الصوت. تحقق من الملف وصيغته."],
     failed: ["Could not complete the action.", "تعذّر إتمام العملية."],
-    saved: ["Project download requested. Keep the original audio file separately.", "بدأ تنزيل المشروع. احتفظ بملف الصوت منفصلًا."],
+    saved: ["JSON downloaded without audio.", "بدأ تنزيل JSON بدون الصوت."],
     fill: ["Enter a title or script.", "أدخل عنوانًا أو نصًا."],
     newScene: ["New scene", "مشهد جديد"],
     sec: ["s", "ث"],
@@ -1199,6 +1518,27 @@ dialog::backdrop { background: #010615c9; }
   const template = params.get("template");
   let project = core.sample(ui, ["launch", "tutorial", "story"].includes(template) ? template : "launch");
   let saved = project;
+  let savedSound = null;
+  const dirty = () => project !== saved || soundtrack !== savedSound;
+  const portable = globalThis.GhaylPortable;
+  const library = globalThis.GhaylDrafts;
+  let dragIndex = -1;
+  let redrawCards;
+  let previewEnd = null;
+  let draft = { version: 0 };
+  let draftStatus = "ready";
+  let saveTimer;
+  let writes = Promise.resolve();
+  try {
+    $("auto").checked = localStorage.getItem("frames.auto") !== "off";
+    document.documentElement.dataset.mode = localStorage.getItem("frames.mode") ||
+      (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  } catch { /* Preferences are optional in private windows. */ }
+  click("appearance", () => {
+    const root = document.documentElement;
+    root.dataset.mode = root.dataset.mode === "light" ? "dark" : "light";
+    try { localStorage.setItem("frames.mode", root.dataset.mode); } catch {}
+  });
   let images = [];
   let cursor = 0;
   let active = -1;
@@ -1212,6 +1552,100 @@ dialog::backdrop { background: #010615c9; }
   let editing = null;
   let notification;
   let controller;
+
+  function setStatus(key) {
+    draftStatus = key;
+    $("draftState").textContent = t($("auto").checked ? key : "off");
+    $("draftState").classList.toggle("warning", key === "noStore");
+  }
+  function queueDraft() {
+    if (!$("auto").checked) return;
+    clearTimeout(saveTimer);
+    setStatus("waiting");
+    saveTimer = setTimeout(flushDraft, 450);
+  }
+  function flushDraft() {
+    if (!saveTimer) return writes;
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    const entry = draft;
+    const data = { project, audio: soundtrack, cursor };
+    writes = writes.then(async () => {
+      entry.id ??= crypto.randomUUID();
+      data.updateAudio = data.audio !== entry.audio;
+      await library.change(entry.id, entry.version, data);
+      entry.audio = data.audio;
+      entry.version++;
+      if (draft === entry && !saveTimer && project === data.project && soundtrack === data.audio)
+        setStatus("stored");
+    }).catch(() => {
+      if (draft === entry) {
+        draft = { version: 0 };
+        setStatus("noStore");
+      }
+      notify(t("noStore"));
+    });
+    return writes;
+  }
+  window.addEventListener("pagehide", flushDraft);
+  $("auto").addEventListener("change", () => {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    try { localStorage.setItem("frames.auto", $("auto").checked ? "on" : "off"); } catch {}
+    setStatus("ready");
+    if (dirty()) queueDraft();
+  });
+  async function showDrafts() {
+    pause();
+    if (!$("projects").open) $("projects").showModal();
+    const list = $("draftList");
+    list.replaceChildren();
+    $("draftError").textContent = "";
+    await flushDraft();
+    try {
+      const items = await library.list();
+      if (!items.length) list.textContent = t("empty");
+      for (const item of items) {
+        const row = document.createElement("div");
+        const open = document.createElement("button");
+        const title = document.createElement("bdi");
+        title.textContent = item.name;
+        const details = document.createElement("small");
+        details.textContent = [new Date(item.time).toLocaleString(ui), clock(item.seconds),
+          item.sound ? t("audio") : ""].filter(Boolean).join(" · ");
+        open.append(title, details);
+        const remove = document.createElement("button");
+        remove.textContent = t("deleteDraft");
+        row.append(open, remove);
+        list.append(row);
+        open.onclick = async () => {
+          if (!discardAllowed()) return;
+          $("loading").showModal();
+          try {
+            const { project: p, info, audio } = await library.read(item.id);
+            const next = checked(p);
+            replace(next, await core.loadImages(next), false, audio, info);
+            $("projects").close();
+          } catch { $("draftError").textContent = t("failed"); }
+          finally { $("loading").close(); }
+        };
+        remove.onclick = async () => {
+          if (!confirm(t("confirmDelete"))) return;
+          try {
+            await library.change(item.id, item.version, null);
+            if (draft.id === item.id) {
+              draft = { version: 0 };
+              setStatus("ready");
+            }
+            await showDrafts();
+          } catch { $("draftError").textContent = t("failed"); }
+        };
+      }
+    } catch { $("draftError").textContent = t("noStore"); }
+  }
+  click("library", showDrafts);
+  click("draftState", showDrafts);
+  click("closeProjects", () => $("projects").close());
 
   function notify(message) {
     clearTimeout(notification);
@@ -1233,6 +1667,7 @@ dialog::backdrop { background: #010615c9; }
     document.querySelectorAll("[data-label]").forEach((node) => {
       label(node, t(node.dataset.label));
     });
+    setStatus(draftStatus);
     $("lang").lang = ui === "ar" ? "en" : "ar";
     $("play").setAttribute("aria-keyshortcuts", "Space");
   }
@@ -1240,6 +1675,11 @@ dialog::backdrop { background: #010615c9; }
   function clock(seconds) {
     const two = (n) => String(Math.floor(n)).padStart(2, "0");
     return two(seconds / 60) + ":" + two(seconds % 60);
+  }
+
+  function canPack(file) {
+    try { return !!portable.audioType(file.name, file.size); }
+    catch { return false; }
   }
 
   function updateButtons() {
@@ -1251,7 +1691,12 @@ dialog::backdrop { background: #010615c9; }
     $("remove").disabled = count === 1;
     $("copy").disabled = $("add").disabled = count >= 40;
     $("clearImage").hidden = !project.scenes[active].image;
-    $("clearAudio").hidden = !soundtrack;
+    $("transition").disabled = $("tryTransition").disabled = active === 0;
+    $("clearAudio").hidden = $("audioLevel").hidden = !soundtrack;
+    audio.volume = (project.volume ?? 100) / 100;
+    $("volume").value = project.volume ?? 100;
+    $("level").value = $("volume").value + "%";
+    $("audioHint").textContent = t(soundtrack && !canPack(soundtrack) ? "external" : "audioHint");
     $("audioName").textContent = soundtrack?.name || "";
   }
 
@@ -1261,6 +1706,7 @@ dialog::backdrop { background: #010615c9; }
     for (const field of ["title", "body", "style", "seconds"]) {
       $(field).value = scene[field];
     }
+    $("transition").value = active ? scene.transition || "cut" : "cut";
     updateButtons();
   }
 
@@ -1271,6 +1717,11 @@ dialog::backdrop { background: #010615c9; }
     button.children[1].textContent = scene.seconds + " " + t("sec");
     button.children[2].textContent = scene.title;
     button.title = scene.title;
+    const thumb = button.querySelector("canvas");
+    const [w, h] = core.size(project);
+    thumb.width = Math.round(w * 144 / h);
+    thumb.height = 144;
+    globalThis.GhaylDraw(thumb.getContext("2d"), project, startOf(index) + 0.85, images);
   }
 
   function cards() {
@@ -1279,14 +1730,43 @@ dialog::backdrop { background: #010615c9; }
     project.scenes.forEach((_, index) => {
       const button = document.createElement("button");
       button.dataset.index = index;
-      for (const tag of ["small", "small", "bdi", "i"]) {
+      button.draggable = true;
+      button.addEventListener("dragstart", event => {
+        pause();
+        dragIndex = index;
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", String(index));
+      });
+      button.addEventListener("dragover", event => {
+        if (dragIndex < 0 || dragIndex === index) return;
+        event.preventDefault();
+        button.classList.add("over");
+      });
+      button.addEventListener("dragleave", () => button.classList.remove("over"));
+      button.addEventListener("dragend", () => {
+        dragIndex = -1;
+        $("timeline").querySelectorAll(".over").forEach(el => el.classList.remove("over"));
+      });
+      button.addEventListener("drop", event => {
+        event.preventDefault();
+        const from = dragIndex;
+        dragIndex = -1;
+        if (from >= 0 && from !== index) handle(() => move(from, index));
+      });
+      for (const tag of ["small", "small", "bdi", "canvas", "i"]) {
         button.append(document.createElement(tag));
       }
+      button.querySelector("canvas").setAttribute("aria-hidden", "true");
       button.lastChild.hidden = true;
       $("timeline").append(button);
       updateCard(index);
-      button.addEventListener("click", () => navigate(startOf(index)));
+      button.addEventListener("click", () => navigate(scenePosition(index)));
     });
+  }
+
+  function scenePosition(index, p = project) {
+    const mode = p.scenes[index].transition;
+    return startOf(index, p) + (index && mode && mode !== "cut" ? 0.5 : 0);
   }
 
   function startOf(index, p = project) {
@@ -1297,6 +1777,7 @@ dialog::backdrop { background: #010615c9; }
     const total = core.duration(project);
     cursor = Math.max(0, Math.min(seconds, total));
     const { index, scene, local } = core.locate(project, cursor);
+    canvas.setAttribute("aria-label", [scene.title, scene.body].filter(Boolean).join(" — "));
     const track = $("timeline");
     const card = track.children[index];
     if (active !== index) {
@@ -1316,6 +1797,8 @@ dialog::backdrop { background: #010615c9; }
       populateScene();
     }
     card.lastChild.style.transform = "scaleX(" + (local / scene.seconds) + ")";
+    const splitAt = Math.round(local);
+    $("split").disabled = splitAt <= 0 || splitAt >= scene.seconds || project.scenes.length >= 40;
     $("scrub").max = total;
     $("scrub").value = cursor;
     $("time").textContent = clock(cursor) + " / " + clock(total);
@@ -1338,6 +1821,7 @@ dialog::backdrop { background: #010615c9; }
 
   function pause() {
     playing = false;
+    previewEnd = null;
     cancelAnimationFrame(animation);
     audio.pause();
     $("playMark").toggleAttribute("hidden", false);
@@ -1367,13 +1851,20 @@ dialog::backdrop { background: #010615c9; }
     const origin = performance.now() - cursor * 1000;
     const tick = () => {
       if (!playing) return;
-      paint((performance.now() - origin) / 1000);
-      if (cursor >= core.duration(project)) pause();
+      const end = previewEnd ?? core.duration(project);
+      paint(Math.min(end, (performance.now() - origin) / 1000));
+      if (cursor >= end) pause();
       else animation = requestAnimationFrame(tick);
     };
     tick();
   }
 
+  click("tryTransition", () => {
+    const start = startOf(active);
+    navigate(start - 0.45);
+    previewEnd = start + 0.85;
+    togglePlay();
+  });
   click("play", togglePlay);
   click("restart", () => navigate(0));
   $("scrub").addEventListener("input", (event) => navigate(Number(event.target.value)));
@@ -1407,8 +1898,13 @@ dialog::backdrop { background: #010615c9; }
     editing = field;
     project = next;
     images = nextImages;
+    queueDraft();
     if (field) {
-      updateCard(active);
+      if (field === "projectName") {
+        clearTimeout(redrawCards);
+        redrawCards = setTimeout(() => project.scenes.forEach((_, i) => updateCard(i)), 180);
+      }
+      else if (field !== "volume") updateCard(active);
       updateButtons();
       paint(at);
     } else {
@@ -1425,6 +1921,7 @@ dialog::backdrop { background: #010615c9; }
     project = previous.project;
     images = previous.images;
     refresh(previous.cursor);
+    queueDraft();
   }
 
   click("undo", () => restore(history, future));
@@ -1451,7 +1948,7 @@ dialog::backdrop { background: #010615c9; }
       const candidate = id === "projectName"
         ? { ...project, name: value }
         : patchScene({ [id]: value });
-      const nextCursor = id === "seconds" ? startOf(active) : cursor;
+      const nextCursor = id === "seconds" ? scenePosition(active) : cursor;
       handle(() => apply(candidate, images, nextCursor, id));
     });
     input.addEventListener("blur", () => {
@@ -1462,6 +1959,13 @@ dialog::backdrop { background: #010615c9; }
     });
   }
 
+  $("volume").addEventListener("input", () => handle(() =>
+    apply({ ...project, volume: Number($("volume").value) }, images, cursor, "volume")));
+  $("volume").addEventListener("change", () => { editing = null; });
+  $("transition").addEventListener("change", () => handle(() => {
+    const next = patchScene({ transition: $("transition").value });
+    apply(next, images, scenePosition(active, next));
+  }));
   for (const id of ["format", "theme", "language", "style"]) {
     $(id).addEventListener("focus", pause);
     $(id).addEventListener("change", () => {
@@ -1473,6 +1977,26 @@ dialog::backdrop { background: #010615c9; }
       $(id).value = id === "style" ? project.scenes[active].style : project[id === "language" ? "lang" : id];
     });
   }
+
+  function move(from, to) {
+    const reorder = items => {
+      const copy = items.slice();
+      copy.splice(to, 0, ...copy.splice(from, 1));
+      return copy;
+    };
+    const next = { ...project, scenes: reorder(project.scenes) };
+    apply(next, reorder(images), scenePosition(to, next));
+  }
+
+  click("split", () => handle(() => {
+    const { scene, local } = core.locate(project, cursor);
+    const seconds = Math.round(local);
+    const next = patchScene({ seconds });
+    next.scenes.splice(active + 1, 0, { ...scene, seconds: scene.seconds - seconds, transition: "cut" });
+    const frames = images.slice();
+    frames.splice(active + 1, 0, frames[active]);
+    apply(next, frames, startOf(active) + seconds);
+  }));
 
   function arrange(action) {
     const scenes = project.scenes.slice();
@@ -1489,26 +2013,24 @@ dialog::backdrop { background: #010615c9; }
       nextImages.splice(target, 1);
       target = Math.min(target, scenes.length - 1);
     } else {
-      target += action === "earlier" ? -1 : 1;
-      for (const items of [scenes, nextImages]) {
-        [items[target], items[active]] = [items[active], items[target]];
-      }
+      return move(active, target + (action === "earlier" ? -1 : 1));
     }
     const next = { ...project, scenes };
-    apply(next, nextImages, startOf(target, next));
+    apply(next, nextImages, scenePosition(target, next));
   }
 
   for (const action of ["add", "copy", "remove", "earlier", "later"]) {
     click(action, () => handle(() => arrange(action)));
   }
 
-  function attach(file) {
+  function attach(file, changed = true) {
     pause();
     if (audio.src) URL.revokeObjectURL(audio.src);
     audio.removeAttribute("src");
     soundtrack = file;
     if (file) audio.src = URL.createObjectURL(file);
     audio.load();
+    if (changed) queueDraft();
     updateButtons();
   }
   audio.addEventListener("error", () => {
@@ -1524,18 +2046,23 @@ dialog::backdrop { background: #010615c9; }
   }));
 
   function discardAllowed() {
-    return (project === saved && !soundtrack) || window.confirm(t("discard"));
+    return !dirty() || window.confirm(t("discard"));
   }
 
-  function replace(next, nextImages, isSaved) {
-    attach(null);
+  function replace(next, nextImages, isSaved, sound = null, info = null) {
+    flushDraft();
+    draft = info ? { id: info.id, version: info.version, audio: sound } : { version: 0 };
+    savedSound = sound;
+    attach(sound, false);
     history.length = 0;
     future.length = 0;
     editing = null;
     project = next;
     saved = isSaved ? next : null;
     images = nextImages;
-    refresh(0);
+    refresh(info?.cursor ?? 0);
+    setStatus(info ? "stored" : "ready");
+    if (!info && !isSaved) queueDraft();
   }
 
   click("newProject", () => {
@@ -1578,12 +2105,22 @@ dialog::backdrop { background: #010615c9; }
   }
   $("loading").addEventListener("cancel", (event) => event.preventDefault());
   filePicker("open", "projectFile", async (file) => {
-    if (file.size > fileLimit) throw Error(t("size"));
-    const next = checked(JSON.parse(await file.text()));
+    const packed = /\.ghayl$/i.test(file.name);
+    if (!packed && file.size > fileLimit) throw Error(t("size"));
+    const { project: next, audio: sound } = packed
+      ? await portable.open(file) : { project: checked(JSON.parse(await file.text())) };
     const nextImages = await core.loadImages(next);
-    if (discardAllowed()) replace(next, nextImages, true);
+    if (discardAllowed()) {
+      const detached = sound && new File([await sound.arrayBuffer()], sound.name, { type: sound.type });
+      replace(next, nextImages, true, detached);
+    }
   });
-  filePicker("audio", "audioFile", attach);
+  filePicker("audio", "audioFile", async file => {
+    if (!file.size || file.size > 96 * 1024 * 1024)
+      throw Error("Audio limit is 96 MiB · الحد الأقصى للصوت ٩٦ ميبيبايت");
+    // Detach from the original path so drafts survive moving or deleting the source.
+    attach(new File([await file.arrayBuffer()], file.name, { type: file.type }));
+  });
   filePicker("image", "imageFile", async (file) => {
     if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 2 * 1024 * 1024) {
       throw Error(t("badImage"));
@@ -1608,9 +2145,17 @@ dialog::backdrop { background: #010615c9; }
   }
 
   click("save", () => handle(() => {
+    if (!soundtrack || !canPack(soundtrack)) return $("json").click();
+    out.download(portable.pack(project, soundtrack), filename("ghayl"));
+    saved = project;
+    savedSound = soundtrack;
+    notify(t("bundled"));
+  }));
+  click("json", () => handle(() => {
     const file = new Blob([JSON.stringify(checked(project))], { type: "application/json" });
     out.download(file, filename("json"));
     saved = project;
+    savedSound = null;
     notify(t("saved"));
   }));
   click("srt", () => handle(() => {
@@ -1676,13 +2221,13 @@ dialog::backdrop { background: #010615c9; }
   });
 
   window.addEventListener("beforeunload", (event) => {
-    if (project !== saved || controller) {
+    if (dirty() || controller) {
       event.preventDefault();
       event.returnValue = "";
     }
   });
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) pause();
+    if (document.hidden) { pause(); flushDraft(); }
   });
   document.addEventListener("keydown", (event) => {
     if (event.isComposing || event.altKey || document.querySelector("dialog[open]")) return;

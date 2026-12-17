@@ -24,12 +24,25 @@ A blank line separates scenes. The first line supplies the title. The remainder 
 - Select a scene in the strip. Edit its text and duration, duplicate it, move it or remove it. The undo history holds up to 32 changes.
 - Use **Steps** for one instruction per line and **Code** for a command. **Title** and **Quote** emphasize a short thought.
 - Choose the project language for the layout direction. Switching the interface language leaves the content alone. Choose wide for a tutorial, vertical for a short or square for a feed.
-- Attach a still PNG, JPEG or WebP to any scene. The whole image fits in the reserved area. An optional soundtrack starts at zero and ends at or before the final frame. Reattach it after loading a project.
+- Attach a still PNG, JPEG or WebP to any scene. The whole image fits in the reserved area. An optional soundtrack starts at zero and ends at or before the final frame. Use the volume slider to set the level for preview and export.
 - Space plays or pauses. The arrows move by a second. Ctrl or ⌘ with S saves a project, Z undoes a change. Download a copy before leaving the page.
+
+### Split a scene and preview a transition
+
+1. In Launch, choose scene two and **Preview transition**. Change **Entrance** from Wipe to Dissolve. Each uses the first half second of the scene.
+2. Seek to six seconds. Select the scissors to split the scene into two and three seconds. Edit the copied text and image separately. The soundtrack stays in place.
+3. Drag a thumbnail onto another or use the order arrows on a phone. Undo reverses the move. Splitting rounds to the nearest second and requires one second on each side and fewer than 40 scenes.
+
+### Keep a copy
+
+**Drafts** stores edits and audio automatically in this browser when storage is available. Open a draft to keep updating it. Editing an imported file starts a new draft. Use the library to disable autosave or delete a draft. Clearing browser data or leaving private browsing can remove drafts. Download your project first and delete private drafts on shared devices.
+
+**Save project** includes a single MP3, M4A, WAV, OGG, Opus, AAC or FLAC file up to 96 MiB. Keep other audio separately. Use **Open** in 1.1 or later to read .ghayl files. The CLI accepts these in place of JSON. The --audio option overrides embedded audio for that output.
 
 | Output | What you get |
 | --- | --- |
-| Save JSON | Editable text and embedded images. Keep audio separately |
+| Save project | A .ghayl file with supported audio or JSON without it |
+| JSON | Editable text and embedded images. Keep audio separately |
 | Frame PNG | A still at the playhead |
 | Subtitles SRT | Scene text with cue times in the original language |
 | Export video | A real-time MP4 or WebM recording where supported. Keep the tab visible and choose Save video when ready |

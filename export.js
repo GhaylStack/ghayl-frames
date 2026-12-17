@@ -16,14 +16,14 @@
     return typeof globalThis.MediaRecorder === "function" &&
       typeof globalThis.HTMLCanvasElement?.prototype.captureStream === "function";
   }
-  function chooseRecorder(stream, withAudio) {
+  function chooseRecorder(stream, withAudio, fallback) {
     const options = [
       withAudio ? "video/mp4;codecs=avc1.42E028,mp4a.40.2" : "video/mp4;codecs=avc1.42E028",
       withAudio ? "video/webm;codecs=vp9,opus" : "video/webm;codecs=vp9",
       withAudio ? "video/webm;codecs=vp8,opus" : "video/webm;codecs=vp8",
       "video/mp4", "video/webm"
     ];
-    for (const mimeType of options) {
+    for (const mimeType of (fallback ? [options[2], options[1], "video/webm"] : options)) {
       try {
         if (MediaRecorder.isTypeSupported(mimeType))
           return new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 6000000 });
@@ -32,15 +32,33 @@
     throw Error("No supported video encoder · لا يتوفر ترميز فيديو مناسب");
   }
   async function record(project, images, audioFile, progress, signal) {
+    const attempt = fallback => capture(project, images, audioFile, progress, signal, fallback);
+    const video = await attempt(false);
+    if (video) return video;
+    // Some drivers advertise an encoder but return an empty stream on short clips.
+    signal.throwIfAborted();
+    progress(0);
+    const retry = await attempt(true);
+    if (!retry) throw Error("No frames recorded · لم تُسجَّل إطارات");
+    return retry;
+  }
+  async function capture(project, images, audioFile, progress, signal, fallback) {
     signal.throwIfAborted();
     const core = globalThis.GhaylCore;
     const p = core.validate(project);
     const duration = core.duration(p);
     const canvas = document.createElement("canvas");
     [canvas.width, canvas.height] = core.size(p);
-    const ctx = canvas.getContext("2d", { alpha: false });
+    const ctx = canvas.getContext("2d", { alpha: false, willReadFrequently: true });
     const draw = seconds => globalThis.GhaylDraw(ctx, p, seconds, images);
-    const stream = canvas.captureStream(30);
+    draw(0);
+    // On retry, bypass canvas capture if the browser supports explicit video
+    // frames. Some compositors never sample a short, detached canvas.
+    const direct = fallback && typeof MediaStreamTrackGenerator === "function" &&
+      typeof VideoFrame === "function" && new MediaStreamTrackGenerator({ kind: "video" });
+    const writer = direct ? direct.writable.getWriter() : null;
+    const stream = direct ? new MediaStream([direct]) : canvas.captureStream(30);
+    const videoTrack = stream.getVideoTracks()[0];
     let source, audio, recorder, frame, timer;
     try {
       if (audioFile) {
@@ -53,10 +71,12 @@
         source = audio.createBufferSource();
         source.buffer = track;
         const dest = audio.createMediaStreamDestination();
-        source.connect(dest);
+        const gain = audio.createGain();
+        gain.gain.value = (p.volume ?? 100) / 100;
+        source.connect(gain).connect(dest);
         stream.addTrack(dest.stream.getAudioTracks()[0]);
       }
-      recorder = chooseRecorder(stream, !!source);
+      recorder = chooseRecorder(stream, !!source, fallback);
       const chunks = [];
       await new Promise((resolve, reject) => {
         const cancel = () => reject(signal.reason);
@@ -78,18 +98,25 @@
           if (document.hidden) throw Error("Keep this tab visible · أبقِ علامة التبويب في المقدمة");
           recorder.start(1000);
           draw(0);
+          videoTrack.requestFrame?.();
           source?.start();
           const origin = performance.now();
-          const tick = now => {
+          const tick = async now => {
             try {
               const t = Math.max(0, (now - origin) / 1000);
               draw(Math.min(t, duration));
+              if (writer) {
+                const image = new VideoFrame(canvas, { timestamp: Math.round(now * 1000) });
+                try { await writer.write(image); } finally { image.close(); }
+                if (signal.aborted || recorder.state === "inactive") return;
+              } else videoTrack.requestFrame?.();
               progress(Math.min(1, t / duration));
               if (t >= duration) recorder.stop();
               else frame = requestAnimationFrame(tick);
             } catch (e) { cleanup(); reject(e); }
           };
-          frame = requestAnimationFrame(tick);
+          if (writer) tick(origin);
+          else frame = requestAnimationFrame(tick);
           timer = setTimeout(() => {
             cleanup();
             reject(Error("Recording timed out · انتهت مهلة التسجيل"));
@@ -97,7 +124,7 @@
         } catch (error) { cleanup(); reject(error); }
       });
       signal.throwIfAborted();
-      if (!chunks.length) throw Error("No frames recorded · لم تُسجَّل إطارات");
+      if (chunks.reduce((bytes, chunk) => bytes + chunk.size, 0) < 512) return null;
       const mime = chunks[0].type || recorder.mimeType;
       const extension = mime.startsWith("video/mp4") ? "mp4" : "webm";
       return { blob: new Blob(chunks, { type: "video/" + extension }), extension };
@@ -105,6 +132,7 @@
       cancelAnimationFrame(frame);
       clearTimeout(timer);
       if (recorder && recorder.state !== "inactive") recorder.stop();
+      writer?.releaseLock();
       for (const track of stream.getTracks()) track.stop();
       if (audio) await audio.close().catch(() => {});
     }

@@ -12,8 +12,30 @@
   const words = {
     projectName: ["Project name", "اسم المشروع"],
     newProject: ["New project", "مشروع جديد"],
-    open: ["Open JSON", "فتح JSON"],
-    save: ["Save JSON", "حفظ JSON"],
+    open: ["Open", "فتح"],
+    save: ["Save project", "حفظ المشروع"],
+    json: ["Download JSON without audio", "تنزيل JSON بدون الصوت"],
+    library: ["Drafts", "المسودات"],
+    appearance: ["Toggle light or dark mode", "تبديل المظهر الفاتح والداكن"],
+    volume: ["Volume", "الصوت"],
+    split: ["Split at nearest second", "تقسيم عند أقرب ثانية"],
+    timelineHint: ["Drag to reorder · Split at a whole second", "اسحب لترتيب المشاهد · قسّم عند ثانية كاملة"],
+    transition: ["Entrance", "انتقال الدخول"],
+    cut: ["Cut", "قطع مباشر"],
+    dissolve: ["Dissolve", "تلاشي"],
+    wipe: ["Wipe", "مسح"],
+    tryTransition: ["Preview transition", "جرّب الانتقال"],
+    automatic: ["Autosave on this device", "حفظ تلقائي على هذا الجهاز"],
+    draftHint: ["Drafts include audio in this browser. Download a copy before clearing site data.", "تشمل المسودات الصوت في هذا المتصفح. نزّل نسخة قبل مسح بيانات الموقع."],
+    empty: ["No drafts yet.", "ما عندك مسودات حتى الآن."],
+    off: ["Autosave off", "الحفظ التلقائي متوقف"],
+    ready: ["Autosave on", "الحفظ التلقائي مفعّل"],
+    waiting: ["Saving…", "جارٍ الحفظ…"],
+    stored: ["Saved locally", "محفوظ على الجهاز"],
+    noStore: ["Draft unavailable. Download a copy.", "تعذر حفظ المسودة. نزّل نسخة."],
+    deleteDraft: ["Delete draft", "حذف المسودة"],
+    confirmDelete: ["Delete this local draft?", "حذف هذه المسودة من الجهاز؟"],
+    bundled: ["Project downloaded with sound.", "تم طلب تنزيل المشروع مع الصوت."],
     lang: ["العربية", "English"],
     export: ["Export video", "تصدير الفيديو"],
     preview: ["Preview", "المعاينة"],
@@ -31,7 +53,8 @@
     remove: ["Delete scene", "حذف المشهد"],
     audio: ["Soundtrack", "ملف صوتي"],
     clearAudio: ["Remove audio", "إزالة الصوت"],
-    audioHint: ["Audio starts at zero. Reattach it after opening a JSON file.", "يبدأ الصوت من أول الفيديو. أعد إرفاقه عند فتح ملف JSON."],
+    external: ["Keep this audio separately. Save a JSON copy.", "احتفظ بهذا الصوت منفصلًا واحفظ نسخة JSON."],
+    audioHint: ["Save project includes sound in a .ghayl file.", "حفظ المشروع يضمّن الصوت في ملف ‎.ghayl"],
     scene: ["Scene", "المشهد"],
     undo: ["Undo", "تراجع"],
     redo: ["Redo", "إعادة"],
@@ -56,7 +79,7 @@
     language: ["Video language", "لغة الفيديو"],
     ar: ["العربية", "العربية"],
     en: ["English", "English"],
-    local: ["Files stay on this device. Save JSON to keep editing later.", "تبقى ملفاتك على جهازك. احفظ ملف JSON لمتابعة التعديل لاحقًا."],
+    local: ["Files stay on this device. Download a copy to keep your work.", "تبقى ملفاتك على جهازك. نزّل نسخة للاحتفاظ بعملك."],
     keys: ["Space to play · ← → to seek · Ctrl + S to save", "المسافة للتشغيل · الأسهم للتنقل · Ctrl + S للحفظ"],
     close: ["Close", "إغلاق"],
     launch: ["Launch", "إطلاق منتج"],
@@ -72,13 +95,13 @@
     recording: ["Keep this tab visible while recording in real time.", "أبقِ هذه الصفحة ظاهرة أثناء تسجيل الفيديو بالسرعة الفعلية."],
     done: ["Ready. Save your video before closing this window.", "الفيديو جاهز. احفظه قبل إغلاق هذه النافذة."],
     unsupported: ["Video recording is unavailable in this browser. Try a recent desktop browser.", "التسجيل غير متاح في هذا المتصفح. جرّب متصفحًا حديثًا على الكمبيوتر."],
-    discard: ["Replace the current project and remove its audio? Save a JSON copy first if you need it.", "هل تريد استبدال المشروع وإزالة الصوت؟ احفظ نسخة JSON أولًا إذا احتجت إليها."],
+    discard: ["Leave this project? Download a copy first to keep your edits.", "مغادرة المشروع؟ نزّل نسخة أولًا للاحتفاظ بالتعديلات."],
     invalid: ["The value was invalid. The last valid value was restored.", "القيمة غير صالحة. أعدنا آخر قيمة صالحة."],
     size: ["The project must fit in 16 MiB.", "يجب ألا يتجاوز حجم المشروع ١٦ ميبيبايت."],
     badImage: ["Choose a PNG, JPEG or WebP up to 2 MiB.", "اختر صورة PNG أو JPEG أو WebP حتى ٢ ميبيبايت."],
     badAudio: ["Audio playback failed. Check the audio file and format.", "تعذر تشغيل الصوت. تحقق من الملف وصيغته."],
     failed: ["Could not complete the action.", "تعذّر إتمام العملية."],
-    saved: ["Project download requested. Keep the original audio file separately.", "بدأ تنزيل المشروع. احتفظ بملف الصوت منفصلًا."],
+    saved: ["JSON downloaded without audio.", "بدأ تنزيل JSON بدون الصوت."],
     fill: ["Enter a title or script.", "أدخل عنوانًا أو نصًا."],
     newScene: ["New scene", "مشهد جديد"],
     sec: ["s", "ث"],
@@ -89,6 +112,27 @@
   const template = params.get("template");
   let project = core.sample(ui, ["launch", "tutorial", "story"].includes(template) ? template : "launch");
   let saved = project;
+  let savedSound = null;
+  const dirty = () => project !== saved || soundtrack !== savedSound;
+  const portable = globalThis.GhaylPortable;
+  const library = globalThis.GhaylDrafts;
+  let dragIndex = -1;
+  let redrawCards;
+  let previewEnd = null;
+  let draft = { version: 0 };
+  let draftStatus = "ready";
+  let saveTimer;
+  let writes = Promise.resolve();
+  try {
+    $("auto").checked = localStorage.getItem("frames.auto") !== "off";
+    document.documentElement.dataset.mode = localStorage.getItem("frames.mode") ||
+      (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  } catch { /* Preferences are optional in private windows. */ }
+  click("appearance", () => {
+    const root = document.documentElement;
+    root.dataset.mode = root.dataset.mode === "light" ? "dark" : "light";
+    try { localStorage.setItem("frames.mode", root.dataset.mode); } catch {}
+  });
   let images = [];
   let cursor = 0;
   let active = -1;
@@ -102,6 +146,100 @@
   let editing = null;
   let notification;
   let controller;
+
+  function setStatus(key) {
+    draftStatus = key;
+    $("draftState").textContent = t($("auto").checked ? key : "off");
+    $("draftState").classList.toggle("warning", key === "noStore");
+  }
+  function queueDraft() {
+    if (!$("auto").checked) return;
+    clearTimeout(saveTimer);
+    setStatus("waiting");
+    saveTimer = setTimeout(flushDraft, 450);
+  }
+  function flushDraft() {
+    if (!saveTimer) return writes;
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    const entry = draft;
+    const data = { project, audio: soundtrack, cursor };
+    writes = writes.then(async () => {
+      entry.id ??= crypto.randomUUID();
+      data.updateAudio = data.audio !== entry.audio;
+      await library.change(entry.id, entry.version, data);
+      entry.audio = data.audio;
+      entry.version++;
+      if (draft === entry && !saveTimer && project === data.project && soundtrack === data.audio)
+        setStatus("stored");
+    }).catch(() => {
+      if (draft === entry) {
+        draft = { version: 0 };
+        setStatus("noStore");
+      }
+      notify(t("noStore"));
+    });
+    return writes;
+  }
+  window.addEventListener("pagehide", flushDraft);
+  $("auto").addEventListener("change", () => {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    try { localStorage.setItem("frames.auto", $("auto").checked ? "on" : "off"); } catch {}
+    setStatus("ready");
+    if (dirty()) queueDraft();
+  });
+  async function showDrafts() {
+    pause();
+    if (!$("projects").open) $("projects").showModal();
+    const list = $("draftList");
+    list.replaceChildren();
+    $("draftError").textContent = "";
+    await flushDraft();
+    try {
+      const items = await library.list();
+      if (!items.length) list.textContent = t("empty");
+      for (const item of items) {
+        const row = document.createElement("div");
+        const open = document.createElement("button");
+        const title = document.createElement("bdi");
+        title.textContent = item.name;
+        const details = document.createElement("small");
+        details.textContent = [new Date(item.time).toLocaleString(ui), clock(item.seconds),
+          item.sound ? t("audio") : ""].filter(Boolean).join(" · ");
+        open.append(title, details);
+        const remove = document.createElement("button");
+        remove.textContent = t("deleteDraft");
+        row.append(open, remove);
+        list.append(row);
+        open.onclick = async () => {
+          if (!discardAllowed()) return;
+          $("loading").showModal();
+          try {
+            const { project: p, info, audio } = await library.read(item.id);
+            const next = checked(p);
+            replace(next, await core.loadImages(next), false, audio, info);
+            $("projects").close();
+          } catch { $("draftError").textContent = t("failed"); }
+          finally { $("loading").close(); }
+        };
+        remove.onclick = async () => {
+          if (!confirm(t("confirmDelete"))) return;
+          try {
+            await library.change(item.id, item.version, null);
+            if (draft.id === item.id) {
+              draft = { version: 0 };
+              setStatus("ready");
+            }
+            await showDrafts();
+          } catch { $("draftError").textContent = t("failed"); }
+        };
+      }
+    } catch { $("draftError").textContent = t("noStore"); }
+  }
+  click("library", showDrafts);
+  click("draftState", showDrafts);
+  click("closeProjects", () => $("projects").close());
 
   function notify(message) {
     clearTimeout(notification);
@@ -123,6 +261,7 @@
     document.querySelectorAll("[data-label]").forEach((node) => {
       label(node, t(node.dataset.label));
     });
+    setStatus(draftStatus);
     $("lang").lang = ui === "ar" ? "en" : "ar";
     $("play").setAttribute("aria-keyshortcuts", "Space");
   }
@@ -130,6 +269,11 @@
   function clock(seconds) {
     const two = (n) => String(Math.floor(n)).padStart(2, "0");
     return two(seconds / 60) + ":" + two(seconds % 60);
+  }
+
+  function canPack(file) {
+    try { return !!portable.audioType(file.name, file.size); }
+    catch { return false; }
   }
 
   function updateButtons() {
@@ -141,7 +285,12 @@
     $("remove").disabled = count === 1;
     $("copy").disabled = $("add").disabled = count >= 40;
     $("clearImage").hidden = !project.scenes[active].image;
-    $("clearAudio").hidden = !soundtrack;
+    $("transition").disabled = $("tryTransition").disabled = active === 0;
+    $("clearAudio").hidden = $("audioLevel").hidden = !soundtrack;
+    audio.volume = (project.volume ?? 100) / 100;
+    $("volume").value = project.volume ?? 100;
+    $("level").value = $("volume").value + "%";
+    $("audioHint").textContent = t(soundtrack && !canPack(soundtrack) ? "external" : "audioHint");
     $("audioName").textContent = soundtrack?.name || "";
   }
 
@@ -151,6 +300,7 @@
     for (const field of ["title", "body", "style", "seconds"]) {
       $(field).value = scene[field];
     }
+    $("transition").value = active ? scene.transition || "cut" : "cut";
     updateButtons();
   }
 
@@ -161,6 +311,11 @@
     button.children[1].textContent = scene.seconds + " " + t("sec");
     button.children[2].textContent = scene.title;
     button.title = scene.title;
+    const thumb = button.querySelector("canvas");
+    const [w, h] = core.size(project);
+    thumb.width = Math.round(w * 144 / h);
+    thumb.height = 144;
+    globalThis.GhaylDraw(thumb.getContext("2d"), project, startOf(index) + 0.85, images);
   }
 
   function cards() {
@@ -169,14 +324,43 @@
     project.scenes.forEach((_, index) => {
       const button = document.createElement("button");
       button.dataset.index = index;
-      for (const tag of ["small", "small", "bdi", "i"]) {
+      button.draggable = true;
+      button.addEventListener("dragstart", event => {
+        pause();
+        dragIndex = index;
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", String(index));
+      });
+      button.addEventListener("dragover", event => {
+        if (dragIndex < 0 || dragIndex === index) return;
+        event.preventDefault();
+        button.classList.add("over");
+      });
+      button.addEventListener("dragleave", () => button.classList.remove("over"));
+      button.addEventListener("dragend", () => {
+        dragIndex = -1;
+        $("timeline").querySelectorAll(".over").forEach(el => el.classList.remove("over"));
+      });
+      button.addEventListener("drop", event => {
+        event.preventDefault();
+        const from = dragIndex;
+        dragIndex = -1;
+        if (from >= 0 && from !== index) handle(() => move(from, index));
+      });
+      for (const tag of ["small", "small", "bdi", "canvas", "i"]) {
         button.append(document.createElement(tag));
       }
+      button.querySelector("canvas").setAttribute("aria-hidden", "true");
       button.lastChild.hidden = true;
       $("timeline").append(button);
       updateCard(index);
-      button.addEventListener("click", () => navigate(startOf(index)));
+      button.addEventListener("click", () => navigate(scenePosition(index)));
     });
+  }
+
+  function scenePosition(index, p = project) {
+    const mode = p.scenes[index].transition;
+    return startOf(index, p) + (index && mode && mode !== "cut" ? 0.5 : 0);
   }
 
   function startOf(index, p = project) {
@@ -187,6 +371,7 @@
     const total = core.duration(project);
     cursor = Math.max(0, Math.min(seconds, total));
     const { index, scene, local } = core.locate(project, cursor);
+    canvas.setAttribute("aria-label", [scene.title, scene.body].filter(Boolean).join(" — "));
     const track = $("timeline");
     const card = track.children[index];
     if (active !== index) {
@@ -206,6 +391,8 @@
       populateScene();
     }
     card.lastChild.style.transform = "scaleX(" + (local / scene.seconds) + ")";
+    const splitAt = Math.round(local);
+    $("split").disabled = splitAt <= 0 || splitAt >= scene.seconds || project.scenes.length >= 40;
     $("scrub").max = total;
     $("scrub").value = cursor;
     $("time").textContent = clock(cursor) + " / " + clock(total);
@@ -228,6 +415,7 @@
 
   function pause() {
     playing = false;
+    previewEnd = null;
     cancelAnimationFrame(animation);
     audio.pause();
     $("playMark").toggleAttribute("hidden", false);
@@ -257,13 +445,20 @@
     const origin = performance.now() - cursor * 1000;
     const tick = () => {
       if (!playing) return;
-      paint((performance.now() - origin) / 1000);
-      if (cursor >= core.duration(project)) pause();
+      const end = previewEnd ?? core.duration(project);
+      paint(Math.min(end, (performance.now() - origin) / 1000));
+      if (cursor >= end) pause();
       else animation = requestAnimationFrame(tick);
     };
     tick();
   }
 
+  click("tryTransition", () => {
+    const start = startOf(active);
+    navigate(start - 0.45);
+    previewEnd = start + 0.85;
+    togglePlay();
+  });
   click("play", togglePlay);
   click("restart", () => navigate(0));
   $("scrub").addEventListener("input", (event) => navigate(Number(event.target.value)));
@@ -297,8 +492,13 @@
     editing = field;
     project = next;
     images = nextImages;
+    queueDraft();
     if (field) {
-      updateCard(active);
+      if (field === "projectName") {
+        clearTimeout(redrawCards);
+        redrawCards = setTimeout(() => project.scenes.forEach((_, i) => updateCard(i)), 180);
+      }
+      else if (field !== "volume") updateCard(active);
       updateButtons();
       paint(at);
     } else {
@@ -315,6 +515,7 @@
     project = previous.project;
     images = previous.images;
     refresh(previous.cursor);
+    queueDraft();
   }
 
   click("undo", () => restore(history, future));
@@ -341,7 +542,7 @@
       const candidate = id === "projectName"
         ? { ...project, name: value }
         : patchScene({ [id]: value });
-      const nextCursor = id === "seconds" ? startOf(active) : cursor;
+      const nextCursor = id === "seconds" ? scenePosition(active) : cursor;
       handle(() => apply(candidate, images, nextCursor, id));
     });
     input.addEventListener("blur", () => {
@@ -352,6 +553,13 @@
     });
   }
 
+  $("volume").addEventListener("input", () => handle(() =>
+    apply({ ...project, volume: Number($("volume").value) }, images, cursor, "volume")));
+  $("volume").addEventListener("change", () => { editing = null; });
+  $("transition").addEventListener("change", () => handle(() => {
+    const next = patchScene({ transition: $("transition").value });
+    apply(next, images, scenePosition(active, next));
+  }));
   for (const id of ["format", "theme", "language", "style"]) {
     $(id).addEventListener("focus", pause);
     $(id).addEventListener("change", () => {
@@ -363,6 +571,26 @@
       $(id).value = id === "style" ? project.scenes[active].style : project[id === "language" ? "lang" : id];
     });
   }
+
+  function move(from, to) {
+    const reorder = items => {
+      const copy = items.slice();
+      copy.splice(to, 0, ...copy.splice(from, 1));
+      return copy;
+    };
+    const next = { ...project, scenes: reorder(project.scenes) };
+    apply(next, reorder(images), scenePosition(to, next));
+  }
+
+  click("split", () => handle(() => {
+    const { scene, local } = core.locate(project, cursor);
+    const seconds = Math.round(local);
+    const next = patchScene({ seconds });
+    next.scenes.splice(active + 1, 0, { ...scene, seconds: scene.seconds - seconds, transition: "cut" });
+    const frames = images.slice();
+    frames.splice(active + 1, 0, frames[active]);
+    apply(next, frames, startOf(active) + seconds);
+  }));
 
   function arrange(action) {
     const scenes = project.scenes.slice();
@@ -379,26 +607,24 @@
       nextImages.splice(target, 1);
       target = Math.min(target, scenes.length - 1);
     } else {
-      target += action === "earlier" ? -1 : 1;
-      for (const items of [scenes, nextImages]) {
-        [items[target], items[active]] = [items[active], items[target]];
-      }
+      return move(active, target + (action === "earlier" ? -1 : 1));
     }
     const next = { ...project, scenes };
-    apply(next, nextImages, startOf(target, next));
+    apply(next, nextImages, scenePosition(target, next));
   }
 
   for (const action of ["add", "copy", "remove", "earlier", "later"]) {
     click(action, () => handle(() => arrange(action)));
   }
 
-  function attach(file) {
+  function attach(file, changed = true) {
     pause();
     if (audio.src) URL.revokeObjectURL(audio.src);
     audio.removeAttribute("src");
     soundtrack = file;
     if (file) audio.src = URL.createObjectURL(file);
     audio.load();
+    if (changed) queueDraft();
     updateButtons();
   }
   audio.addEventListener("error", () => {
@@ -414,18 +640,23 @@
   }));
 
   function discardAllowed() {
-    return (project === saved && !soundtrack) || window.confirm(t("discard"));
+    return !dirty() || window.confirm(t("discard"));
   }
 
-  function replace(next, nextImages, isSaved) {
-    attach(null);
+  function replace(next, nextImages, isSaved, sound = null, info = null) {
+    flushDraft();
+    draft = info ? { id: info.id, version: info.version, audio: sound } : { version: 0 };
+    savedSound = sound;
+    attach(sound, false);
     history.length = 0;
     future.length = 0;
     editing = null;
     project = next;
     saved = isSaved ? next : null;
     images = nextImages;
-    refresh(0);
+    refresh(info?.cursor ?? 0);
+    setStatus(info ? "stored" : "ready");
+    if (!info && !isSaved) queueDraft();
   }
 
   click("newProject", () => {
@@ -468,12 +699,22 @@
   }
   $("loading").addEventListener("cancel", (event) => event.preventDefault());
   filePicker("open", "projectFile", async (file) => {
-    if (file.size > fileLimit) throw Error(t("size"));
-    const next = checked(JSON.parse(await file.text()));
+    const packed = /\.ghayl$/i.test(file.name);
+    if (!packed && file.size > fileLimit) throw Error(t("size"));
+    const { project: next, audio: sound } = packed
+      ? await portable.open(file) : { project: checked(JSON.parse(await file.text())) };
     const nextImages = await core.loadImages(next);
-    if (discardAllowed()) replace(next, nextImages, true);
+    if (discardAllowed()) {
+      const detached = sound && new File([await sound.arrayBuffer()], sound.name, { type: sound.type });
+      replace(next, nextImages, true, detached);
+    }
   });
-  filePicker("audio", "audioFile", attach);
+  filePicker("audio", "audioFile", async file => {
+    if (!file.size || file.size > 96 * 1024 * 1024)
+      throw Error("Audio limit is 96 MiB · الحد الأقصى للصوت ٩٦ ميبيبايت");
+    // Detach from the original path so drafts survive moving or deleting the source.
+    attach(new File([await file.arrayBuffer()], file.name, { type: file.type }));
+  });
   filePicker("image", "imageFile", async (file) => {
     if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 2 * 1024 * 1024) {
       throw Error(t("badImage"));
@@ -498,9 +739,17 @@
   }
 
   click("save", () => handle(() => {
+    if (!soundtrack || !canPack(soundtrack)) return $("json").click();
+    out.download(portable.pack(project, soundtrack), filename("ghayl"));
+    saved = project;
+    savedSound = soundtrack;
+    notify(t("bundled"));
+  }));
+  click("json", () => handle(() => {
     const file = new Blob([JSON.stringify(checked(project))], { type: "application/json" });
     out.download(file, filename("json"));
     saved = project;
+    savedSound = null;
     notify(t("saved"));
   }));
   click("srt", () => handle(() => {
@@ -566,13 +815,13 @@
   });
 
   window.addEventListener("beforeunload", (event) => {
-    if (project !== saved || controller) {
+    if (dirty() || controller) {
       event.preventDefault();
       event.returnValue = "";
     }
   });
   document.addEventListener("visibilitychange", () => {
-    if (document.hidden) pause();
+    if (document.hidden) { pause(); flushDraft(); }
   });
   document.addEventListener("keydown", (event) => {
     if (event.isComposing || event.altKey || document.querySelector("dialog[open]")) return;

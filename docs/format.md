@@ -30,11 +30,19 @@ Projects are UTF-8 JSON. Use a portable filename ending in .json. Both the edito
 | body | 0–380 UTF-16 units | النص مطلوب ويمكن أن يكون فارغًا |
 | seconds | integer 1–30 | المدة بالثواني |
 | style | title, steps, quote, code | تخطيط المشهد |
+| volume | optional integer 0–100, default 100 | مستوى الصوت للمشروع |
+| transition | optional cut, dissolve, wipe | انتقال دخول المشهد خلال نصف ثانية، والافتراضي قطع مباشر |
 | image | optional base64 data URL for image/png, image/jpeg, image/webp | صورة مضمّنة اختيارية |
 
-Each scene begins when the previous one ends. At a boundary the next scene is active. The video file ends after exactly 30 frames per second of timeline duration in the CLI exporter. Browser recording follows wall time and can drop frames. The soundtrack is an external file. Unknown properties are dropped on normalization. Keep the complete project under 16 MiB.
+Each scene begins when the previous one ends. At a boundary the next scene is active. The video file ends after exactly 30 frames per second of timeline duration in the CLI exporter. Browser recording follows wall time and can drop frames. JSON keeps the audio external. Transition settings on the first scene are ignored until it moves. Unknown properties are dropped on normalization. Keep the complete project under 16 MiB.
 
 يبدأ المشهد التالي فور نهاية السابق. يصدّر أمر render ثلاثين إطارًا لكل ثانية، بينما يعتمد التسجيل الفوري على سرعة الجهاز. يُحفظ الصوت منفصلًا. تُهمَل الحقول غير المعروفة عند القراءة. احتفظ بحجم المشروع دون ١٦ ميبيبايت.
+
+### Portable projects · ملفات غيل
+
+The .ghayl container uses a 16-byte header. ASCII GHF1 precedes three unsigned 32-bit big-endian byte lengths for the project JSON, audio filename and audio data, in that order. Those three sections immediately follow. JSON and the filename use UTF-8. The JSON limit remains 16 MiB. Audio is limited to 96 MiB. The filename is a label, never an extraction path. The CLI writes a generated name with an allowlisted extension. See [portable.js](../portable.js) and the [round-trip tests](../test/core.test.mjs).
+
+يحفظ ملف ‎.ghayl مشروع JSON واسم الملف الصوتي وبياناته الأصلية. لا توجد حماية بكلمة مرور. راجع الملف الصوتي والصور قبل مشاركة المشروع. يتجاهل محرّر 1.0 حقول الصوت والانتقال الجديدة عند قراءة JSON، ويفقدها عند إعادة الحفظ.
 
 ### Developer checks · اختبارات التطوير
 

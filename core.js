@@ -42,6 +42,11 @@
       theme: choice(input.theme, ["lagoon", "dusk", "paper"], "theme", "المظهر"),
       scenes: []
     };
+    if (input.volume !== undefined) {
+      requireThat(Number.isInteger(input.volume) && input.volume >= 0 && input.volume <= 100,
+        "Volume must be 0–100", "مستوى الصوت من ٠ إلى ١٠٠");
+      p.volume = input.volume;
+    }
     let bytes = 0;
     for (const s of input.scenes) {
       const n = p.scenes.length + 1;
@@ -53,6 +58,8 @@
         seconds: s.seconds,
         style: choice(s.style, ["title", "steps", "quote", "code"], "layout", "التخطيط")
       };
+      if (s.transition !== undefined)
+        scene.transition = choice(s.transition, ["cut", "dissolve", "wipe"], "transition", "الانتقال");
       if (s.image != null && s.image !== "") {
         scene.image = imageData(s.image);
         bytes += scene.image.length;
@@ -126,7 +133,10 @@
     const pack = templates[choice(template, Object.keys(templates), "template", "القالب")];
     const [name, ...rows] = pack[choice(lang, ["ar", "en"], "language", "خيار اللغة")];
     return validate({ version: 1, lang, name, theme: pack.theme, format: pack.format,
-      scenes: rows.map(([style, seconds, title, body]) => ({ style, seconds, title, body })) });
+      scenes: rows.map(([style, seconds, title, body], i) => ({
+        style, seconds, title, body,
+        ...(template === "launch" && i ? { transition: i === 1 ? "wipe" : "dissolve" } : {})
+      })) });
   }
   function fromText(text, lang = "ar") {
     requireThat(typeof text === "string" && text.trim() && text.length <= 25000,

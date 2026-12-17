@@ -1,13 +1,13 @@
-## غيل فريمز 1.0.0
+## غيل فريمز 1.1.0
 
-[افتح المحرّر](https://ghaylstack.github.io/frames/Ghayl-Frames.html?lang=ar) · [الدليل العربي](https://github.com/GhaylStack/GhaylStack.github.io/blob/main/frames/docs/ar.md)
+[افتح المحرّر](https://ghaylstack.github.io/frames/Ghayl-Frames.html?lang=ar) · [دليل الاستخدام](https://github.com/GhaylStack/GhaylStack.github.io/blob/main/frames/docs/ar.md)
 
-حوّل النص إلى مشاهد بالعربية أو الإنجليزية وأضف صورك وصوتك. يضم الإصدار ثلاثة قوالب وستة أمثلة. اختر **Ghayl-Frames.html** للتحرير دون اتصال أو **Ghayl-Frames-1.0.0.zip** للمصدر والمشغّل وأدوات التصدير. شاهد النتيجة في **Ghayl-Frames-AR.mp4**.
+اسحب المشاهد، وقسّمها عند ثانية كاملة، وعاين المسح أو التلاشي. استعد المسودات المحلية مع الصوت، واضبط مستواه قبل التصدير. يفتح الإصدار ملفات JSON السابقة، ويضيف صيغة ‎.ghayl للمشاريع التي تحتوي على صوت مدعوم. نزّل نسخة من مسوداتك قبل مسح بيانات المتصفح.
 
-## Ghayl Frames 1.0.0
+## Ghayl Frames 1.1.0
 
-[Open editor](https://ghaylstack.github.io/frames/Ghayl-Frames.html?lang=en) · [English guide](https://github.com/GhaylStack/GhaylStack.github.io/blob/main/frames/docs/en.md)
+[Open the editor](https://ghaylstack.github.io/frames/Ghayl-Frames.html?lang=en) · [Guide](https://github.com/GhaylStack/GhaylStack.github.io/blob/main/frames/docs/en.md)
 
-Choose **Ghayl-Frames.html** for the offline editor. The product ZIP includes source, six editable examples, documentation and command-line tools. The Arabic sample is a 13-second silent MP4. Verify downloads with SHA256SUMS.txt.
+Drag or split scenes, preview wipes and dissolves, adjust volume and resume local drafts. Use the light or dark interface in English or Arabic. Existing JSON files still open. New .ghayl files include supported audio and require 1.1 or later. Download a copy before clearing browser data.
 
-Browser recording depends on media support. Reattach the original audio after loading a project. Fixed-rate MP4 rendering uses Node.js, the Playwright browser driver, Chrome and FFmpeg.
+Open **Ghayl-Frames.html** offline. The ZIP contains source, examples, tests and CLI tools. The Arabic MP4 demonstrates both transitions in 13 seconds without sound. Browser recording depends on codec support and retries empty output in WebM. For 30 fps MP4, use the local renderer with Node.js, Playwright Core, Chrome and FFmpeg.

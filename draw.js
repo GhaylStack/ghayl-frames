@@ -381,8 +381,39 @@
     }
   }
 
+  // Composite complete frames, so text and photo opacity stay in sync.
+  // Only the incoming half second is affected. Audio and captions keep their timing.
+  const layers = new WeakMap();
   globalThis.GhaylDraw = function draw(ctx, project, seconds, images = []) {
     const cue = globalThis.GhaylCore.locate(project, seconds);
+    const mode = cue.scene.transition;
+    if (!cue.index || !mode || mode === "cut" || cue.local >= 0.5)
+      return paint(ctx, project, cue, images);
+    const { width, height } = ctx.canvas;
+    let layer = layers.get(ctx);
+    if (!layer || layer.width !== width || layer.height !== height) {
+      layer = document.createElement("canvas");
+      layer.width = width;
+      layer.height = height;
+      layers.set(ctx, layer);
+    }
+    const prior = globalThis.GhaylCore.locate(project, cue.start - 0.0001);
+    paint(ctx, project, prior, images);
+    paint(layer.getContext("2d"), project, cue, images);
+    const t = cue.local * 2;
+    const mix = t * t * (3 - 2 * t);
+    ctx.save();
+    ctx.resetTransform();
+    if (mode === "wipe") {
+      ctx.beginPath();
+      ctx.rect(project.lang === "ar" ? width * (1 - mix) : 0, 0, width * mix, height);
+      ctx.clip();
+    } else ctx.globalAlpha = mix;
+    ctx.drawImage(layer, 0, 0);
+    ctx.restore();
+  };
+
+  function paint(ctx, project, cue, images) {
     const { scene, index, start, local } = cue;
     const time = start + local;
     const image = images[index];

@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import "../core.js";
+import "../portable.js";
 
 const C = globalThis.GhaylCore;
 for (const lang of ["en","ar"]) for (const name of ["launch","tutorial","story"]) {
@@ -58,4 +59,49 @@ test("CLI preserves existing work and escapes player text", t => {
   assert.doesNotMatch(readFileSync(join(player,"index.html"),"utf8"),/<script>alert\(42\)/);
   assert.equal(call("srt",project,captions).status,0);
   assert.match(readFileSync(captions,"utf8"),/النهاية/);
+});
+
+test("legacy projects, transition validation and audio levels", () => {
+  const p = C.sample("ar", "tutorial");
+  assert.equal(C.validate(p).scenes[0].transition, undefined);
+  const before = C.srt(p);
+  p.scenes[1].transition = "dissolve";
+  p.volume = 0;
+  assert.deepEqual(C.validate(p), p);
+  assert.equal(C.srt(p), before);
+  for (const volume of [-1, 101, "100", 0.1, null])
+    assert.throws(() => C.validate({ ...p, volume }));
+  p.scenes[1].transition = "invalid";
+  assert.throws(() => C.validate(p));
+});
+
+test("portable file round trip, byte limits, CLI extraction and audio override", async t => {
+  const P = globalThis.GhaylPortable;
+  const dir = mkdtempSync(join(tmpdir(),"frames-audio-"));
+  t.after(() => rmSync(dir,{recursive:true,force:true}));
+  const project = { ...C.sample(), volume: 42 };
+  const audio = new File([new Uint8Array([0, 17, 255, 8])], "صوت.wav");
+  const blob = P.pack(project, audio);
+  const restored = await P.open(blob);
+  assert.deepEqual(restored.project,project);
+  assert.equal(restored.audio.name,audio.name);
+  assert.deepEqual(await restored.audio.arrayBuffer(),await audio.arrayBuffer());
+  await assert.rejects(P.open(blob.slice(0,-1)));
+  await assert.rejects(P.open(new Blob(["G".repeat(100)])));
+  for (const name of ["../voice.wav","link.html","voice.wav.exe","audio\\bad.wav"])
+    assert.throws(() => P.audioType(name, 1));
+  assert.throws(() => P.audioType("voice.wav", 96 * 1024 * 1024 + 1));
+  const file = join(dir,"show.ghayl");
+  writeFileSync(file,new Uint8Array(await blob.arrayBuffer()));
+  const call = (cmd,...args) => {
+    const r = spawnSync(process.execPath,["cli.mjs",cmd,file,...args],{encoding:"utf8"});
+    assert.equal(r.status,0,r.stderr);
+    return r.stdout;
+  };
+  assert.equal(JSON.parse(call("check")).duration,13);
+  call("build",join(dir,"player"));
+  assert.deepEqual([...readFileSync(join(dir,"player","assets","audio.wav"))],[0,17,255,8]);
+  writeFileSync(join(dir,"new.mp3"),"alternate");
+  call("build",join(dir,"new"),"--audio",join(dir,"new.mp3"));
+  assert.equal(readFileSync(join(dir,"new","assets","audio.mp3"),"utf8"),"alternate");
 });

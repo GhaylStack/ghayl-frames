@@ -17,7 +17,7 @@ const demuxers = new Map([
   [".flac", "flac"],
 ]);
 
-async function encoderArgs(output, audio, duration) {
+async function encoderArgs(output, audio, duration, volume) {
   const args = [
     "-hide_banner", "-loglevel", "error", "-nostdin", "-n",
     "-f", "image2pipe", "-framerate", String(fps), "-c:v", "png", "-i", "pipe:0",
@@ -33,7 +33,7 @@ async function encoderArgs(output, audio, duration) {
   args.push("-map", "0:v:0");
   if (audio) {
     args.push(
-      "-map", "1:a:0", "-af", "apad", "-c:a", "aac",
+      "-map", "1:a:0", "-af", ("volume=" + volume / 100 + ",apad"), "-c:a", "aac",
       "-ar", "48000", "-ac", "2", "-b:a", "192k",
     );
   }
@@ -127,7 +127,7 @@ export async function renderMP4(project, output, audio = null) {
   }
   const p = globalThis.GhaylCore.validate(project);
   const duration = globalThis.GhaylCore.duration(p);
-  const args = await encoderArgs(output, audio, duration);
+  const args = await encoderArgs(output, audio, duration, p.volume ?? 100);
   const { chromium } = await import("playwright-core").catch((error) => {
     if (error.code !== "ERR_MODULE_NOT_FOUND") throw error;
     throw new Error("Install playwright-core alongside the CLI to export MP4.");

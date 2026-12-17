@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-import { constants, copyFileSync, lstatSync, mkdirSync, mkdtempSync, readFileSync,
+import { openAsBlob, constants, copyFileSync, lstatSync, mkdirSync, mkdtempSync, readFileSync,
   rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { extname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import "./core.js";
+import "./portable.js";
 
 const core = globalThis.GhaylCore;
 const limit = 16 * 1024 * 1024;
@@ -19,6 +20,7 @@ const usage = [
   "  build  demo.json player-folder [--audio narration.mp3]",
   "  render demo.json video.mp4 [--audio narration.mp3]",
   "",
+  "check, srt, build and render accept .json or .ghayl. --audio overrides embedded sound.",
   "Separate scenes with blank lines. Defaults: ar, launch.",
   "افصل المشاهد بسطر فارغ. اللغة الافتراضية هي العربية.",
   "Choose new paths for all outputs. اختر مسارات جديدة لحفظ النتائج.",
@@ -76,6 +78,7 @@ async function startPlayer() {
   let playing = false;
   let nextFrame = 0;
   let silent = !audio;
+  if (audio) audio.volume = (project.volume ?? 100) / 100;
   let totalPixels = 0;
 
   document.title = project.name;
@@ -288,7 +291,21 @@ async function main([command, ...args]) {
     saveProject(output, core.fromText(readText(input), lang));
     return;
   }
-  const project = core.validate(JSON.parse(readText(input)));
+  const portable = /\.ghayl$/i.test(input);
+  const { project, audio } = portable
+    ? await globalThis.GhaylPortable.open(await openAsBlob(input))
+    : { project: core.validate(JSON.parse(readText(input))) };
+  async function withAudio(run) {
+    if (!audio || values.audio !== undefined) return run(audioPath(values.audio));
+    const dir = mkdtempSync(join(tmpdir(), "ghayl-track-"));
+    try {
+      const path = join(dir, "audio" + extname(audio.name).toLowerCase());
+      writeFileSync(path, Buffer.from(await audio.arrayBuffer()), { flag: "wx" });
+      return await run(audioPath(path));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
   switch (command) {
     case "check": {
       const [width, height] = core.size(project);
@@ -301,10 +318,10 @@ async function main([command, ...args]) {
       save(output, core.srt(project));
       break;
     case "build":
-      build(project, output, audioPath(values.audio));
+      await withAudio(path => build(project, output, path));
       break;
     case "render":
-      await render(project, output, audioPath(values.audio));
+      await withAudio(path => render(project, output, path));
       break;
   }
 }

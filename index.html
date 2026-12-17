@@ -223,6 +223,15 @@
       nav .guide, #language::before { display: none }
       #language { padding: 0 }
     }
+    @media (prefers-color-scheme: light) {
+      :root { color-scheme: light; --night: #f7fbfc; --ink: #102839; --sub: #426076; --mint: #006f62; --line: #c8dce5 }
+      :root body { background: radial-gradient(ellipse at top, #ddf6f4, transparent 56%) }
+      .presets button[aria-pressed=true] { background: #d6f5ee }
+      .primary:hover { background: #00584e }
+      .monitor, .code { --mint: #59f7d6; --sub: #c5daeb; --line: #37566e; box-shadow: 0 18px 40px -18px #193b5455 }
+    }
+    @media (min-width: 976px) { .hero { align-items: center } }
+    @media (max-width: 380px) { .presets button { padding-inline: 10px } }
   </style>
 </head>
 <body>
@@ -254,7 +263,7 @@
               <span lang="en">Edit this template</span><span lang="ar">عدّل هذا القالب</span>
               <svg aria-hidden="true" class="arrow" width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
             </a>
-            <a class="action" href="https://github.com/GhaylStack/GhaylStack.github.io/releases/download/frames-v1.0.0/Ghayl-Frames-1.0.0.zip">
+            <a class="action" id="zip" href="https://github.com/GhaylStack/GhaylStack.github.io/releases/download/frames-v1.1.0/Ghayl-Frames-1.1.0.zip">
               <svg aria-hidden="true" width="18" height="18" fill="none" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
               <span lang="en">Download ZIP</span><span lang="ar">نزّل ملف ZIP</span>
             </a>
@@ -291,8 +300,8 @@
             <rect x="2" y="8" width="12" height="16" rx="2"/><rect x="18" y="8" width="12" height="16" rx="2"/><path d="M6 13h4m-4 5h2m14-5h4m-4 5h2"/>
           </svg>
           <h2 lang="en">Shape each scene</h2><h2 lang="ar">رتّب مشاهدك</h2>
-          <p lang="en">Paste your script with a blank line between scenes. Reorder the scenes, adjust their length and check the result as you go.</p>
-          <p lang="ar">الصق النص واترك سطرًا فارغًا بين كل مشهدين. غيّر ترتيب المشاهد ومدّتها وعاين النتيجة أثناء العمل.</p>
+          <p lang="en">Paste your script with a blank line between scenes. Drag thumbnails, split a scene and preview a wipe or dissolve.</p>
+          <p lang="ar">الصق النص واترك سطرًا فارغًا بين كل مشهدين. اسحب الصور المصغّرة لترتيب المشاهد، وقسّم المشهد وجرّب المسح أو التلاشي.</p>
         </article>
         <article>
           <svg aria-hidden="true" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" viewBox="0 0 32 32">
@@ -308,8 +317,8 @@
             <path d="M15 7H4v21h24V17M14 18 28 4m-9 0h9v9"/>
           </svg>
           <h2 lang="en">Keep an editable copy</h2><h2 lang="ar">احتفظ بنسخة قابلة للتعديل</h2>
-          <p lang="en">Save a JSON project, a PNG still or SRT subtitles. Compatible browsers can record video. Keep the audio file separately for later edits.</p>
-          <p lang="ar">احفظ المشروع بصيغة JSON أو لقطة PNG أو ترجمة SRT. يمكنك تسجيل الفيديو في المتصفحات الداعمة. احتفظ بملف الصوت منفصلًا لتعديلات لاحقة.</p>
+          <p lang="en">Reopen local drafts or download a .ghayl file with your photos and narration. Export video, PNG stills or SRT subtitles.</p>
+          <p lang="ar">استعد مسودّتك من المتصفح أو نزّل مشروعك مع الصور والصوت في ملف واحد. صدّر الفيديو أو صورة PNG أو ترجمة SRT.</p>
         </article>
       </section>
       <section class="developer">
@@ -383,6 +392,11 @@ node cli.mjs render demo.json demo.mp4</code></pre>
       theme: choice(input.theme, ["lagoon", "dusk", "paper"], "theme", "المظهر"),
       scenes: []
     };
+    if (input.volume !== undefined) {
+      requireThat(Number.isInteger(input.volume) && input.volume >= 0 && input.volume <= 100,
+        "Volume must be 0–100", "مستوى الصوت من ٠ إلى ١٠٠");
+      p.volume = input.volume;
+    }
     let bytes = 0;
     for (const s of input.scenes) {
       const n = p.scenes.length + 1;
@@ -394,6 +408,8 @@ node cli.mjs render demo.json demo.mp4</code></pre>
         seconds: s.seconds,
         style: choice(s.style, ["title", "steps", "quote", "code"], "layout", "التخطيط")
       };
+      if (s.transition !== undefined)
+        scene.transition = choice(s.transition, ["cut", "dissolve", "wipe"], "transition", "الانتقال");
       if (s.image != null && s.image !== "") {
         scene.image = imageData(s.image);
         bytes += scene.image.length;
@@ -467,7 +483,10 @@ node cli.mjs render demo.json demo.mp4</code></pre>
     const pack = templates[choice(template, Object.keys(templates), "template", "القالب")];
     const [name, ...rows] = pack[choice(lang, ["ar", "en"], "language", "خيار اللغة")];
     return validate({ version: 1, lang, name, theme: pack.theme, format: pack.format,
-      scenes: rows.map(([style, seconds, title, body]) => ({ style, seconds, title, body })) });
+      scenes: rows.map(([style, seconds, title, body], i) => ({
+        style, seconds, title, body,
+        ...(template === "launch" && i ? { transition: i === 1 ? "wipe" : "dissolve" } : {})
+      })) });
   }
   function fromText(text, lang = "ar") {
     requireThat(typeof text === "string" && text.trim() && text.length <= 25000,
@@ -912,8 +931,39 @@ node cli.mjs render demo.json demo.mp4</code></pre>
     }
   }
 
+  // Composite complete frames, so text and photo opacity stay in sync.
+  // Only the incoming half second is affected. Audio and captions keep their timing.
+  const layers = new WeakMap();
   globalThis.GhaylDraw = function draw(ctx, project, seconds, images = []) {
     const cue = globalThis.GhaylCore.locate(project, seconds);
+    const mode = cue.scene.transition;
+    if (!cue.index || !mode || mode === "cut" || cue.local >= 0.5)
+      return paint(ctx, project, cue, images);
+    const { width, height } = ctx.canvas;
+    let layer = layers.get(ctx);
+    if (!layer || layer.width !== width || layer.height !== height) {
+      layer = document.createElement("canvas");
+      layer.width = width;
+      layer.height = height;
+      layers.set(ctx, layer);
+    }
+    const prior = globalThis.GhaylCore.locate(project, cue.start - 0.0001);
+    paint(ctx, project, prior, images);
+    paint(layer.getContext("2d"), project, cue, images);
+    const t = cue.local * 2;
+    const mix = t * t * (3 - 2 * t);
+    ctx.save();
+    ctx.resetTransform();
+    if (mode === "wipe") {
+      ctx.beginPath();
+      ctx.rect(project.lang === "ar" ? width * (1 - mix) : 0, 0, width * mix, height);
+      ctx.clip();
+    } else ctx.globalAlpha = mix;
+    ctx.drawImage(layer, 0, 0);
+    ctx.restore();
+  };
+
+  function paint(ctx, project, cue, images) {
     const { scene, index, start, local } = cue;
     const time = start + local;
     const image = images[index];
@@ -1012,6 +1062,10 @@ node cli.mjs render demo.json demo.mp4</code></pre>
         }
       }
 
+      if (location.protocol === 'file:') {
+        $('zip').remove();
+        for (const guide of document.querySelectorAll('.guide')) guide.href = 'docs/' + lang + '.md';
+      }
       function playing(active) {
         $('play').setAttribute('aria-pressed', String(active));
         $('play').setAttribute('aria-label', active ? (ar ? 'إيقاف مؤقت' : 'Pause') : (ar ? 'تشغيل' : 'Play'));
@@ -1062,7 +1116,7 @@ node cli.mjs render demo.json demo.mp4</code></pre>
           button.append(time, body);
           button.addEventListener('click', () => {
             pause();
-            seek(start);
+            seek(start + (scene.transition && scene.transition !== "cut" ? 0.5 : 0));
             $('play').focus();
           });
           li.append(button);

@@ -206,3 +206,86 @@ dialog::backdrop { background: #010615c9; }
   #restart { display: none; }
   footer span:last-child { display: none; }
 }
+
+/* Timeline, draft library and appearance */
+header { gap: 12px; padding-block: 14px; }
+#projectName { flex: 1; }
+#tryTransition { align-self: end; }
+#timeline button { grid-template-columns: minmax(0, 1fr) auto; gap: 4px; padding: 6px 8px 10px; }
+#timeline button.over { outline: 2px dashed var(--focus); outline-offset: -3px; }
+#timeline canvas {
+  grid-column: 1/-1; grid-row: 1; width: 100%; height: 68px;
+  border-radius: 6px; object-fit: contain; background: #050c19; box-shadow: none;
+}
+#timeline bdi { font-size: .86rem; }
+#timeline small { font-size: .72rem; }
+#timeline button > * { pointer-events: none; }
+#timeline { padding-bottom: 6px; }
+.info { padding: 0 16px 6px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#draftState { color: var(--mint); font-weight: 500; font-size: .79rem; min-height: 32px; padding: 4px; }
+#draftState::before { content: ""; background: currentColor; width: 6px; height: 6px; border-radius: 50%; }
+#draftState.warning, #draftError { color: var(--error); }
+#draftList { display: grid; gap: 8px; }
+#draftList div { display: flex; gap: 6px; align-items: center; }
+#draftList button:first-child { flex: 1; display: grid; grid-template-columns: minmax(0,1fr); text-align: start; gap: 3px; }
+#draftList bdi { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#draftList button:last-child { color: var(--error); }
+.check { display: flex; align-items: center; }
+.check input { width: 18px; height: 18px; }
+#volume { padding: 0; }
+#audioLevel { width: clamp(88px, 13vw, 150px); }
+#closeProjects { font-size: 1.5rem; }
+:root[data-mode=light] {
+  color-scheme: light;
+  --navy: #edf3f6; --panel: #fff; --edge: #cfdee6; --ink: #102839; --muted: #496578;
+  --mint: #006f62; --focus: #9a4c02; --error: #b52f41;
+}
+[data-mode=light] :is(input, select, textarea, #projectName) { background: #f5f9fb; }
+[data-mode=light] button:not(.ghost,.primary,#play) { background: #eef5f7; }
+[data-mode=light] :is(button.primary,#play,a.primary) { background: var(--mint); color: white; }
+[data-mode=light] :is(button.primary,#play,a.primary):hover { background: #00584e !important; }
+[data-mode=light] button:enabled:not(.primary,#play):hover { background: #dcecf0; }
+[data-mode=light] #timeline button[aria-current] { background: #dcf7f1; }
+[data-mode=light] .screen { background-color: #dae5eb; background-image: radial-gradient(#b6c8d3 .85px, transparent .85px); }
+[data-mode=light] .secondary { border-color: #96cec5; }
+[data-mode=light] .samples button { color: var(--ink); }
+@media(min-width:851px) {
+  .screen { padding: 14px; }
+  #preview { max-height: clamp(310px, calc(100dvh - 470px), 720px); }
+  .fields { gap: 10px; }
+  .transport { padding-block: 8px; }
+  .track { flex-wrap: wrap; gap: 10px; }
+  #audioLevel { order: 4; width: 100%; grid-template-columns: auto 1fr; }
+  #body { min-height: 90px; height: 105px; }
+}
+@media(max-width:1190px) {
+  .tools button:is(#newProject,#library,#open) span { display:none; }
+}
+@media(max-width:1060px) and (min-width:851px) {
+  header { flex-wrap: nowrap; }
+  .tools { width: auto; }
+  .tools #save span { display:none; }
+}
+@media(max-width:850px) {
+  #appearance { margin-inline-start: auto; }
+  #lang { margin-inline-start: 0; }
+  .track { flex-wrap: wrap; }
+  #audioLevel { order: 4; width: 100%; grid-template-columns: auto 1fr; }
+}
+@media(max-width:580px) {
+  .tools { display:grid; grid-template-columns: repeat(5,1fr) auto; width:100%; }
+  .tools #export { grid-column: 1/-1; }
+  .tools #lang { font-size: .8rem; }
+  .tools #appearance { width: 100%; }
+  .info { padding-inline: 10px; }
+  .info small { display: none; }
+  .sequence .group button { width: 36px; min-height: 38px; }
+  .sequence .group #add { width: auto; }
+  .stage .row h2 small { display: block; margin: 0; }
+  .stage .row .group button { font-size: .8rem; padding: 4px; }
+  .stage .row .group svg { display:none; }
+}
+@media(max-width:380px) {
+  #add span { display: none; }
+  .sequence .group #add { padding-inline: 9px; }
+}
