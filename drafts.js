@@ -62,10 +62,18 @@
         info = previous ? row.result?.previous : row.result;
         if (!info) return stop(Error("Missing draft"));
         project = store("project").get(slotKey(id, info.slot));
-        if (info.sound) audio = store("audio").get(slotKey(id, info.audioSlot));
+        if (info.sound || info.media) audio = store("audio").get(slotKey(id, info.audioSlot));
       };
       return () => {
         let sound = audio?.result;
+        if (info.media) {
+          let i=0;
+          for(const t of project.result.tracks) if(t.kind!=="text") {
+            const f=sound.clips[i++];
+            t.file=new File([f.data],f.name,{type:f.type});
+          }
+          sound=sound.voice;
+        }
         if (info.sound && !sound) throw Error("Missing audio");
         if (sound?.data instanceof ArrayBuffer)
           sound = new File([sound.data], sound.name, { type: sound.type });
@@ -76,7 +84,10 @@
   async function change(id, version, data) {
     // Store bytes, not file handles. WebKit can stall on Blob writes.
     const file = data?.updateAudio && data.audio;
-    const audio = file && { name: file.name, type: file.type, data: await file.arrayBuffer() };
+    const bytes = async f=>({name:f.name,type:f.type,data:await f.arrayBuffer()});
+    const files=(data?.project.tracks||[]).map(t=>t.file).filter(Boolean);
+    const voice=file && await bytes(file);
+    const audio=files.length && data.updateAudio ? {voice,clips:await Promise.all(files.map(bytes))} : voice;
     return transaction(stores, "readwrite", (store, stop) => {
       const row = store("index").get(id);
       row.onsuccess = () => {
@@ -98,12 +109,12 @@
         const info = {
           id, name: project.name, time: Date.now(), version: version + 1,
           seconds: globalThis.GhaylCore.duration(project), cursor,
-          sound: !!data.audio, slot, audioSlot, previous
+          sound: !!data.audio, media:!!files.length, slot, audioSlot, previous
         };
-        store("project").put(project, slotKey(id, slot));
+        store("project").put(globalThis.GhaylCore.metadata(project), slotKey(id, slot));
         if (audio) store("audio").put(audio, slotKey(id, audioSlot));
         for (const n of [0, 1]) {
-          if ((info.sound && audioSlot === n) || (old?.sound && oldAudio === n)) continue;
+          if (((info.sound || info.media) && audioSlot === n) || ((old?.sound || old?.media) && oldAudio === n)) continue;
           store("audio").delete(slotKey(id, n));
         }
         store("index").put(info, id);

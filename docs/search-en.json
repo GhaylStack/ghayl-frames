@@ -10,7 +10,7 @@
     "url": "timeline/",
     "title": "Arrange and split scenes",
     "description": "Try the scissors and transitions without moving the soundtrack.",
-    "text": "Open Launch, select the second scene and preview Wipe. Change Entrance to Dissolve. It uses the first half second of the scene. The first scene has no incoming transition.\n\nSeek to six seconds and select the scissors. The five-second scene becomes two and three seconds. Edit the second part. The film still lasts 13 seconds.\n\nDrag a thumbnail or use the order arrows. Pictures and text move together. Sound stays in place. Splitting needs a full second on each side after rounding and room for one more scene. Use Undo to reverse the last edit.",
+    "text": "Select scene two. Choose a wipe, dissolve, slide, rise, iris or zoom. Set easing and 1–90 frames under Text & transition settings. The duration is capped at the scene length. Cut removes the entrance.\n\nSeek to six seconds and select the scissors. The five-second scene becomes two and three seconds. Edit the second part. The film still lasts 13 seconds.\n\nStep one frame with an arrow or a second with Shift and an arrow. Enter a frame number or a fractional scene duration such as 2.5. Timing snaps to 30 fps. Leave at least one frame on each side of a split. Drag a scene thumbnail to reorder it without moving tracks.",
     "aliases": "تقسيم المشاهد تلاشي مسح انتقال split dissolve wipe shortcuts"
   },
   {
@@ -24,28 +24,28 @@
     "url": "audio/",
     "title": "Save your narration",
     "description": "Attach a recording, set its level and reopen it on another device.",
-    "text": "Choose Soundtrack. Playback starts at zero and the video ends with the last scene. Listen to both ends. The volume setting affects preview and export.\n\nSave project creates a .ghayl file when supported audio is attached. It includes images and the original recording. Open it in 1.1 or later. The JSON button exports text and images without audio.\n\nPacking supports MP3, M4A, WAV, OGG, Opus, AAC and FLAC up to 96 MiB. Browser playback depends on installed codecs. Try WAV or MP3, or render locally. Keep private recordings out of shared projects.",
+    "text": "Narration in the project panel starts at zero. For independent tracks add Voice, Music and Effects in Tracks & layers. Select each bar to set its start, trim, length and volume. Try 30% for music behind a voice.\n\nSave project includes recordings and clips in a .ghayl file. Use 1.3 or newer for multi-track files. Keep originals private when sharing projects.\n\nPacking supports MP3, M4A, WAV, OGG, Opus, AAC and FLAC up to 96 MiB. Browser playback depends on installed codecs. Try WAV or MP3, or render locally. Keep private recordings out of shared projects.",
     "aliases": "الصوت تعليق تسجيل .ghayl WAV MP3 volume"
   },
   {
     "url": "media/",
     "title": "Large projects and images",
     "description": "Check media limits and reduce memory pressure while editing.",
-    "text": "Use 1–40 scenes of 1–30 whole seconds each, up to 20 minutes. JSON with embedded images is capped at 16 MiB. Break longer projects into chapters.\n\nUse PNG, JPEG or WebP stills up to 2 MiB and 16 megapixels each, with 64 megapixels across all scenes. Resize images before import. A small compressed file can occupy much more memory when displayed.\n\nIdentical pictures share a decoded image and distant thumbnails render on demand. Limits count each placement. Replacing large images may shorten the 32-step undo history. Download a copy before major changes and use local rendering for longer films.",
+    "text": "Use 1–40 scenes of 1–900 frames each, up to 20 minutes. JSON with embedded images is capped at 16 MiB. Break longer projects into chapters.\n\nUse PNG, JPEG or WebP stills up to 2 MiB and 16 megapixels each, with 64 megapixels across all scenes. Resize images before import. A small compressed file can occupy much more memory when displayed.\n\nIdentical pictures share a decoded image and distant thumbnails render on demand. Limits count each placement. Replacing large images may shorten the 32-step undo history. Download a copy before major changes and use local rendering for longer films.",
     "aliases": "الذاكرة مشاريع كبيرة صور حدود الأداء memory images limits"
   },
   {
     "url": "export/",
     "title": "Export video and MP4",
     "description": "Choose between browser recording and a fixed-rate desktop render.",
-    "text": "Choose Export video and keep the tab visible while it records. Check picture and sound, then choose Save video. The browser selects MP4 or WebM. If recording is unavailable, save the project instead.\n\nFor 30 fps output, extract the release ZIP. Install Node.js 22.19 or newer, Chrome, FFmpeg and fonts for your script. Place your project in that folder as lesson.ghayl and open a terminal there.\n\nnpm ci --ignore-scripts\nnode cli.mjs check lesson.ghayl\nnode cli.mjs render lesson.ghayl lesson.mp4\n\nFor silent projects substitute lesson.json. Pick a new output name on every attempt. The renderer refuses to overwrite existing files.",
-    "aliases": "تصدير الفيديو تسجيل MP4 WebM FFmpeg render frame rate"
+    "text": "Choose Original, 1080p or 4K under Project. Quality sets the target bitrate for the browser and the encoding quality for local MP4. Use Compact, Balanced or High. UHD is 3840 × 2160 in landscape, reversed in portrait and 2160 × 2160 for square. Use local rendering if recording fails.\n\nChoose Export video and keep the tab visible while it records. Check picture and sound, then choose Save video. The browser selects MP4 or WebM. If recording is unavailable, save the project instead.\n\nFor 30 fps output, extract the release ZIP. Install Node.js 22.19 or newer, Chrome, FFmpeg and fonts for your script. Place your project in that folder as lesson.ghayl and open a terminal there.\n\nnpm ci --ignore-scripts\nnode cli.mjs check lesson.ghayl\nnode cli.mjs render lesson.ghayl lesson.mp4\n\nFor silent projects substitute lesson.json. Pick a new output name on every attempt. The renderer refuses to overwrite existing files.",
+    "aliases": "تصدير الفيديو تسجيل MP4 WebM FFmpeg render frame rate 1080p 4K UHD الجودة"
   },
   {
     "url": "captions/",
-    "title": "SRT subtitles and PNG stills",
-    "description": "Download timed text or a still from the playhead.",
-    "text": "Select Subtitles SRT for scene titles and text in their original language. Open the file in a UTF-8 text editor. Each cue starts when the previous one ends.\n\nFor another language, translate a copy while leaving timestamps intact. SRT export preserves the original wording. Export again after changing timing.\n\nFor a still, seek beyond the transition and choose Frame PNG. The image uses the project dimensions.",
+    "title": "Import and edit SRT subtitles",
+    "description": "Time, edit and burn captions into video.",
+    "text": "Import UTF-8 SRT or start From scenes in the Subtitles panel. Edit the timestamps and text, then choose Apply edits. Separate cues with a blank line. Avoid overlapping times.\n\nBurn into video places captions on the preview and export. Turn it off for a clean video and save a separate SRT. Translate the text manually. Up to 1,000 cues of 500 characters each.\n\nFor a still, seek beyond the transition and choose Frame PNG. The image uses the project dimensions.",
     "aliases": "الترجمة توقيت نص SRT PNG subtitles captions"
   },
   {
@@ -54,5 +54,26 @@
     "description": "Keep an editable copy and build a local player for review.",
     "text": "Open Ghayl-Frames.html in a modern browser. The ZIP includes this offline handbook at docs/en/index.html. To share a player, install Node.js, build into a new folder and open review/index.html.\n\nnode cli.mjs build lesson.ghayl review\n\nShare the whole review folder including assets. The player contains original media. Drafts and project files are unencrypted. Disable autosave on shared devices and remove drafts after downloading your own copy. Hosted and local pages may use different storage.",
     "aliases": "دون اتصال خصوصية الأمان ملفات CLI portable player privacy"
+  },
+  {
+    "url": "tracks/",
+    "title": "Trim video and arrange layers",
+    "description": "Start with a clip or place footage over existing scenes.",
+    "text": "Choose New project then Start with video. Or move the playhead and add Video under Tracks & layers. Use MP4, M4V, WebM or MOV with a supported codec. The timeline supports 20 minutes, 24 extra tracks and 256 MiB of track media.\n\nSet Trim in to 2 and Length to 3 to use seconds 2–5. Start controls placement in the project. Duration follows the latest scene, track or subtitle.\n\nOverlap two clips and set the top clip’s entrance, duration and easing. Bring forward and Send back change stacking order. For picture-in-picture adjust scale and X and Y, then choose Set base.",
+    "aliases": "فيديو مسارات طبقات قص video trim clips layers tracks"
+  },
+  {
+    "url": "keyframes/",
+    "title": "Animate text and video with keyframes",
+    "description": "Change position, opacity and scale over time.",
+    "text": "For scene titles enable Custom title and body. For a title above footage add a Text layer. Choose typeface, size, colour and entrance.\n\nSelect a text or video track. Set X to 20 at its start and save a keyframe. Advance 30 frames within the layer, set X to 80, choose Smooth and save another. Press Play. Pick a timestamp to edit or delete that key. Each layer supports 100 keys.",
+    "aliases": "حركة النص خط عتامة keyframes motion fonts animation"
+  },
+  {
+    "url": "templates/",
+    "title": "Extend the template library",
+    "description": "Start with six presets or bring your own design.",
+    "text": "In New project choose Launch, Tutorial, Story, Reel, Invitation or Briefing. The interface language sets the template language.\n\nStyle your project and choose Save as template in New project. Name the JSON file and reuse it with Import template. It includes scenes, images, text tracks and subtitles. Add fresh media or share a full .ghayl for the original recordings and clips.",
+    "aliases": "قوالب مكتبة template library import export"
   }
 ]

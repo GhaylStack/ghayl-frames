@@ -1,5 +1,11 @@
 # Changes · سجل التغييرات
 
+## 1.3.0
+
+تحرير متعدد المسارات وقص الفيديو ومزج الصوت والتوقيت بالإطارات وطبقات النص والحركة والانتقالات وترجمة SRT وتصدير 4K وقوالب قابلة للتوسعة.
+
+Video trimming, independent mix tracks, frame timing, layer animation, transitions, editable captions, UHD and reusable templates. New GHF2 files require 1.3 or later. [Release notes](RELEASE.md)
+
 ## 1.2.0
 
 First standalone release. Two committed draft revisions, conflict handling, byte-backed audio, bounded bitmap history, lazy previews and a searchable bilingual handbook. Existing .ghayl and JSON formats are unchanged. Old draft records are read in place in the original browser profile. The new recovery history is intended for 1.2 and later. Download a portable copy before downgrading.

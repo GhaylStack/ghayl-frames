@@ -381,13 +381,88 @@
     }
   }
 
+  const faces={sans,serif:'Georgia, "Times New Roman", serif',mono,tahoma:"Tahoma, Arial, sans-serif"};
+  function transform(c,v,w,h) {
+    c.translate(w*v.x/100,h*v.y/100);
+    c.scale(v.scale/100,v.scale/100);
+    c.globalAlpha=v.opacity/100;
+  }
+  function textLayer(c,v,value,t,w,h,pos) {
+    c.save();
+    const progress=ease(t/0.5);
+    transform(c,pos,w,h);
+    if(v.motion!=="still") c.globalAlpha*=progress;
+    if(v.motion==="lift") c.translate(0,(1-progress)*h*0.12);
+    if(v.motion==="pop") c.scale(.55+.45*progress,.55+.45*progress);
+    const size=v.size*Math.min(w,h)/1000;
+    c.font="700 "+size+"px "+faces[v.font];
+    c.fillStyle=v.color;
+    c.shadowColor="#000a"; c.shadowBlur=size/8;
+    const rows=wrap(c,value,w*.91,false,"ltr");
+    c.textAlign="center"; c.textBaseline="middle";
+    rows.forEach(({text,dir},i)=>{
+      c.direction=dir;
+      c.fillText(text,0,(i-(rows.length-1)/2)*size*1.3,w*.94);
+    });
+    c.restore();
+  }
+  function composite(c,p,seconds,media) {
+    const {width:w,height:h}=c.canvas;
+    const core=globalThis.GhaylCore;
+    const time=Math.min(seconds,core.duration(p)-.00001);
+    const f=Math.floor(time*30+1e-6);
+    c.save();
+    c.resetTransform();
+    (p.tracks||[]).forEach((v,i)=>{
+      const local=f-v.start;
+      if(local<0 || local>=v.length) return;
+      if(v.kind==="text") textLayer(c,v,v.text,local/30,w,h,core.pose(v,local));
+      if(v.kind!=="video") return;
+      const el=media?.get(i);
+      if(!el || el.readyState<2 || !el.videoWidth) return;
+      c.save();
+      const mix=core.ease(Math.min(1,local/Math.min(v.fade,v.length)),v.curve);
+      if(v.entrance==="wipe" || v.entrance==="iris") {
+        c.beginPath();
+        if(v.entrance==="iris") c.arc(w/2,h/2,Math.hypot(w,h)*mix/2,0,tau);
+        else c.rect(p.lang==="ar"?w*(1-mix):0,0,w*mix,h);
+        c.clip();
+      }
+      if(v.entrance==="slide") c.translate((p.lang==="ar"?1:-1)*(1-mix)*w,0);
+      if(v.entrance==="rise") c.translate(0,(1-mix)*h);
+      transform(c,core.pose(v,local),w,h);
+      if(v.entrance==="dissolve") c.globalAlpha*=mix;
+      if(v.entrance==="zoom") c.scale(mix,mix);
+      const zoom=(v.fit==="cover"?Math.max:Math.min)(w/el.videoWidth,h/el.videoHeight);
+      const dw=zoom*el.videoWidth,dh=zoom*el.videoHeight;
+      c.drawImage(el,-dw/2,-dh/2,dw,dh);
+      c.restore();
+    });
+    const cue=p.burn!==false&&p.captions?.find(v=>time*1000>=v.start && time*1000<v.end);
+    if(cue) {
+      const unit=Math.min(w,h);
+      const area={x:w*.06,y:h*.7,w:w*.88,h:h*.24};
+      const m=measure(c,new Map(),[cue.text],area,unit*.052,700,"ltr");
+      const rect={...area,y:h*.93-m.height,h:m.height};
+      const pad=unit*.012;
+      box(c,rect.x-pad,rect.y-pad,rect.w+pad*2,m.height+pad*2,pad,"#030915d8");
+      write(c,m,m.groups[0],rect,"white","center");
+    }
+    c.restore();
+  }
+  globalThis.GhaylDraw=function(ctx,project,seconds,images=[],media) {
+    sceneFrame(ctx,project,seconds,images);
+    composite(ctx,project,seconds,media);
+  };
+
   // Composite complete frames, so text and photo opacity stay in sync.
   // Only the incoming half second is affected. Audio and captions keep their timing.
   const layers = new WeakMap();
-  globalThis.GhaylDraw = function draw(ctx, project, seconds, images = []) {
+  function sceneFrame(ctx, project, seconds, images) {
     const cue = globalThis.GhaylCore.locate(project, seconds);
     const mode = cue.scene.transition;
-    if (!cue.index || !mode || mode === "cut" || cue.local >= 0.5)
+    const span=Math.min(cue.scene.seconds,(cue.scene.fade??15)/30);
+    if (!cue.index || !mode || mode === "cut" || cue.local >= span)
       return paint(ctx, project, cue, images);
     const { width, height } = ctx.canvas;
     let layer = layers.get(ctx);
@@ -400,14 +475,20 @@
     const prior = globalThis.GhaylCore.locate(project, cue.start - 0.0001);
     paint(ctx, project, prior, images);
     paint(layer.getContext("2d"), project, cue, images);
-    const t = cue.local * 2;
-    const mix = t * t * (3 - 2 * t);
+    const mix = globalThis.GhaylCore.ease(cue.local/span,cue.scene.curve||"smooth");
     ctx.save();
     ctx.resetTransform();
     if (mode === "wipe") {
       ctx.beginPath();
       ctx.rect(project.lang === "ar" ? width * (1 - mix) : 0, 0, width * mix, height);
       ctx.clip();
+    } else if(mode==="iris") {
+      ctx.beginPath(); ctx.arc(width/2,height/2,Math.hypot(width,height)*mix/2,0,tau); ctx.clip();
+    } else if(mode==="slide") ctx.translate((project.lang==="ar"?1:-1)*(1-mix)*width,0);
+    else if(mode==="rise") ctx.translate(0,(1-mix)*height);
+    else if(mode==="zoom") {
+      ctx.translate(width*(1-mix)/2,height*(1-mix)/2);
+      ctx.scale(mix,mix); ctx.globalAlpha=mix;
     } else ctx.globalAlpha = mix;
     ctx.drawImage(layer, 0, 0);
     ctx.restore();
@@ -440,7 +521,7 @@
       ctx.globalCompositeOperation = "source-over";
       ctx.textBaseline = "alphabetic";
       backdrop(ctx, p, w, h, time, rtl, local);
-      const showPrism = scene.style === "title" && !image;
+      const showPrism = scene.style === "title" && !image && !scene.textStyle;
       if (image || showPrism) {
         const art = { ...area };
         if (wide) {
@@ -459,7 +540,9 @@
       }
       const align = rtl ? "right" : "left";
       const s = { c: ctx, p, a: area, scene, cache, rtl, dir, align, local, intro };
-      if (scene.style === "quote") quotation(s);
+      if (scene.textStyle) textLayer(ctx,scene.textStyle,[scene.title,scene.body].filter(Boolean).join("\n"),
+        local,w,h,scene.textStyle);
+      else if (scene.style === "quote") quotation(s);
       else if (scene.style === "steps" || scene.style === "code") detail(s);
       else headline(s);
       furniture(s, project, w, h, pad, cue, time);

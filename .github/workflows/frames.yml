@@ -62,6 +62,8 @@ jobs:
         run: npm run test:browser
       - name: Render Arabic MP4 and verify H.264, audio, duration and motion
         run: node test/film.mjs "$RUNNER_TEMP/frames-test.mp4"
+      - name: Check mixed video, audio, keyframes, captions, recovery and UHD
+        run: node test/studio.mjs
       - name: Render the full Arabic product example
         run: |
           node cli.mjs render examples/launch-ar.json "$RUNNER_TEMP/Ghayl-Frames-AR.mp4"
