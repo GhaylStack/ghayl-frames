@@ -17,6 +17,6 @@
     "test:browser": "node test/browser.mjs"
   },
   "dependencies": {
-    "playwright-core": "1.66.0"
+    "playwright-core": "1.66.1"
   }
 }
